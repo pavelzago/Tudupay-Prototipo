@@ -20,6 +20,9 @@ import Invite from './screens/profile/Invite'
 import SupportCenter, { FaqAnswer, SupportCase } from './screens/support/Support'
 import Verification from './screens/profile/Verification'
 import BecomeMerchant from './screens/profile/BecomeMerchant'
+import ServicesHub from './screens/services/ServicesHub'
+import Recharge from './screens/services/Recharge'
+import Prize from './screens/services/Prize'
 import Pending from './screens/Pending'
 
 export default function App() {
@@ -83,6 +86,9 @@ export default function App() {
             <Route path="/soporte/caso/:id" element={<SupportCase />} />
             <Route path="/perfil/verificacion" element={<Verification />} />
             <Route path="/perfil/comerciante" element={<BecomeMerchant />} />
+            <Route path="/servicios" element={<ServicesHub />} />
+            <Route path="/servicios/recargar" element={<Recharge />} />
+            <Route path="/servicios/cobrar" element={<Prize />} />
             <Route path="*" element={<Pending />} />
           </Routes>
         </PhoneFrame>
