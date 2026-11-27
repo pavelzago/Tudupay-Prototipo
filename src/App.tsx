@@ -12,6 +12,7 @@ import { SelectCoin, SelectNetwork, DepositAddress } from './screens/deposit/Dep
 import { ReceiveForm, ReceiveCode } from './screens/deposit/ReceiveMoney'
 import ScanQR from './screens/send/ScanQR'
 import { SendForm, SendProcessing } from './screens/send/SendCrypto'
+import Convert from './screens/convert/Convert'
 import Pending from './screens/Pending'
 
 export default function App() {
@@ -60,6 +61,7 @@ export default function App() {
             <Route path="/enviar/cripto" element={<SelectCoin title="Selecciona una moneda para envío" base="/enviar/cripto" back="/home/enviar" />} />
             <Route path="/enviar/cripto/procesando" element={<SendProcessing />} />
             <Route path="/enviar/cripto/:coin" element={<SendForm />} />
+            <Route path="/convertir" element={<Convert />} />
             <Route path="*" element={<Pending />} />
           </Routes>
         </PhoneFrame>
