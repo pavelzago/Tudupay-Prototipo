@@ -49,7 +49,12 @@ function DestCard({ checked, onClick, icon, title, sub }: { checked: boolean; on
  * Demo del código de la nota: empieza por 1 → "ya fue utilizado"; con letras o menos de 6 dígitos → inválido;
  * 999999 → premio rechazado. Cualquier otro código de 6 dígitos funciona.
  */
-export default function Prize() {
+/**
+ * variant "premio" = Servicios › Cobrar premio · variant "nota" = Depositar › Canjear nota de retiro
+ * (mismo flujo en Figma, con distinto título, textos de proceso y resultado).
+ */
+export default function Prize({ variant = 'premio' }: { variant?: 'premio' | 'nota' }) {
+  const nota = variant === 'nota'
   const navigate = useNavigate()
   const [step, setStep] = useState<Step>('form')
   const [house, setHouse] = useState<House | null>(null)
@@ -97,7 +102,7 @@ export default function Prize() {
 
   const header = (onBack: () => void) => (
     <div className="absolute top-8 left-6 w-[354px]">
-      <ScreenHeader title="Cobrar premio" onBack={onBack} />
+      <ScreenHeader title={nota ? 'Canjear nota de retiro' : 'Cobrar premio'} onBack={onBack} />
     </div>
   )
 
@@ -105,9 +110,9 @@ export default function Prize() {
     return (
       <Screen glow={false}>
         <div className="relative min-h-[874px]">
-          {header(() => navigate('/servicios'))}
+          {header(() => navigate(nota ? '/home/depositar' : '/servicios'))}
           <div className="absolute top-24 left-6 flex w-[354px] flex-col items-start gap-6">
-            <p className="w-full text-body2 text-title">Ingresa los datos de la nota de retiro que generó tu casa de apuestas.</p>
+            <p className="w-full text-body2 text-title">{nota ? 'Ingresa los datos de la nota generada por tu casa de apuestas.' : 'Ingresa los datos de la nota de retiro que generó tu casa de apuestas.'}</p>
             <HouseSelect value={house} onChange={setHouse} />
             <div className="flex w-full flex-col items-start gap-[2px]">
               <p className="text-body2 whitespace-nowrap text-[#656d81]">Número de documento</p>
@@ -219,7 +224,7 @@ export default function Prize() {
         <div className="relative min-h-[874px]">
           {header(() => setStep('form'))}
           <div className="absolute top-[88px] left-6 flex w-[354px] flex-col items-start gap-2">
-            <p className="text-[18px] leading-6 font-medium text-title">{isOrder ? 'Orden creada' : 'Estamos procesando tu cobro'}</p>
+            <p className="text-[18px] leading-6 font-medium text-title">{isOrder ? 'Orden creada' : nota ? 'Estamos procesando depósito' : 'Estamos procesando tu cobro'}</p>
             <p className="text-body2 text-body">
               {isOrder ? (
                 <>
@@ -227,13 +232,13 @@ export default function Prize() {
                   volver al inicio mientras esperas; te notificaremos cuando encontremos uno.
                 </>
               ) : (
-                `Estamos validando tu nota de retiro con ${house!.short}. Esto puede tardar unos segundos.`
+                nota ? `Estamos validando tu solicitud con ${house!.short}` : `Estamos validando tu nota de retiro con ${house!.short}. Esto puede tardar unos segundos.`
               )}
             </p>
           </div>
           <BigLoader className="absolute top-[259px] left-1/2 -translate-x-1/2" />
           <div className="absolute top-[436px] left-6 flex w-[354px] flex-col gap-2">
-            {(isOrder ? ['Asignando comerciante...', 'Validando liquidez ...'] : [`Validando nota en ${house!.short}`, 'Acreditando premio']).map((s, i) => (
+            {(isOrder ? ['Asignando comerciante...', 'Validando liquidez ...'] : nota ? [`Esperando confirmación de ${house!.short}`, 'Realizando depósito'] : [`Validando nota en ${house!.short}`, 'Acreditando premio']).map((s, i) => (
               <div key={s} className={`flex w-full rounded-[8px] px-4 py-3 ${!isOrder && i < doneStep ? 'bg-[#0eb5991a]' : 'bg-[#4c556e3d]'}`}>
                 <p className={`text-body2 whitespace-nowrap ${!isOrder && i < doneStep ? 'text-primary' : 'text-body'}`}>{s}</p>
               </div>
@@ -270,10 +275,12 @@ export default function Prize() {
   const result = {
     'ok-usdt': {
       ok: true,
-      title: 'Premio cobrado',
-      body: 'El dinero fue acreditado correctamente a tu billetera USDT.',
+      title: nota ? 'Depósito completado' : 'Premio cobrado',
+      body: nota ? 'El dinero fue depositado correctamente a tu billetera' : 'El dinero fue acreditado correctamente a tu billetera USDT.',
       label: 'Monto recibido',
-      rows: [...base, ['Recibido en', 'Saldo USDT'], ['Fecha', today()]] as [string, string][],
+      rows: (nota
+        ? [['Código nota de retiro', `# ${code}`], ['Casa de apuesta', house!.short], ['Fecha', today()]]
+        : [...base, ['Recibido en', 'Saldo USDT'], ['Fecha', today()]]) as [string, string][],
     },
     'ok-bank': {
       ok: true,
@@ -289,7 +296,7 @@ export default function Prize() {
     },
     rejected: {
       ok: false,
-      title: 'Premio rechazado',
+      title: nota ? 'Nota de retiro rechazada' : 'Premio rechazado',
       body: `${house!.short} rechazó la nota de retiro porque el monto no coincide con el registrado.`,
       label: 'Monto ingresado',
       rows: [...base, ['Motivo', 'Monto no coincide'], ['Fecha', today()]] as [string, string][],

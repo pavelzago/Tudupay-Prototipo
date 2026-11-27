@@ -109,6 +109,7 @@ export default function App() {
             <Route path="/comercio/perfil" element={<Profile />} />
             <Route path="/enviar/billetera" element={<SendWallet />} />
             <Route path="/enviar/billetera/listo" element={<SendWalletDone />} />
+            <Route path="/depositar/nota" element={<Prize variant="nota" />} />
             <Route path="*" element={<Pending />} />
           </Routes>
         </PhoneFrame>
