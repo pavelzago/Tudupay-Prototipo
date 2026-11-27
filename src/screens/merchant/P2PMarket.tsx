@@ -6,10 +6,8 @@ import { Button } from '../../components/Button'
 import { Badge } from '../../components/Badge'
 import { Tabs } from '../../components/Tabs'
 import { useStatusToast } from '../../components/Feedback'
-import { OrderCard } from '../../components/OrderBits'
+import { OfferCard, OrderCard, type Offer } from '../../components/OrderBits'
 import { ORDERS } from '../../lib/orders'
-
-type Offer = { initials: string; name: string; stats: string; price: string; fee: string; banks: string[]; eta: string; best?: boolean }
 
 const OFFERS: Record<'venta' | 'compra', Offer[]> = {
   venta: [
@@ -26,48 +24,6 @@ const OFFERS: Record<'venta' | 'compra', Offer[]> = {
   ],
 }
 const BANK_FILTERS = ['Todos los bancos', 'Pichincha', 'Guayaquil', 'Internacional']
-
-function OfferCard({ o, onClick }: { o: Offer; onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} className={`flex w-full flex-col gap-4 rounded-[8px] p-4 text-left active:brightness-110 ${o.best ? 'bg-[#0eb59926]' : 'bg-[#4c556e33]'}`}>
-      <span className="flex w-full items-start gap-2">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-[4px] bg-[#0eb5994d] text-[12px] leading-4 font-semibold text-title">{o.initials}</span>
-        <span className="flex min-w-px flex-1 items-start justify-between">
-          <span className="flex flex-col">
-            <span className="text-body2 font-medium text-title">{o.name}</span>
-            <span className="flex items-center gap-[2px] text-[12px] leading-4 whitespace-nowrap text-body">
-              <svg viewBox="0 0 24 24" className="size-3">
-                <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="#bfc7db" />
-              </svg>
-              {o.stats}
-            </span>
-          </span>
-          {o.best && <span className="rounded-[16px] border border-[#0eb5991a] bg-[#0eb5994d] px-4 py-[2px] text-[12px] leading-4 whitespace-nowrap text-title">Mejor precio</span>}
-        </span>
-      </span>
-      <span className="flex w-full items-start justify-between">
-        <span className="flex flex-col">
-          <span className="text-body1 font-semibold text-title">{o.price}</span>
-          <span className="text-[12px] leading-4 text-body">COP por USDT</span>
-        </span>
-        <span className="flex flex-col items-end">
-          <span className="text-body1 font-semibold text-success">{o.fee}</span>
-          <span className="text-[12px] leading-4 text-title">50.000 - 1.000.000</span>
-        </span>
-      </span>
-      <span className="flex w-full items-center justify-between">
-        <span className="flex gap-1">
-          {o.banks.map((b) => (
-            <span key={b} className="rounded-[16px] border border-[#4c556e4d] bg-[#4c556e33] px-4 py-[2px] text-[12px] leading-4 text-title">
-              {b}
-            </span>
-          ))}
-        </span>
-        <span className="text-[12px] leading-4 text-body">{o.eta}</span>
-      </span>
-    </button>
-  )
-}
 
 /** Figma: Comercio P2P (Venta / Compra con filtro de bancos) */
 export default function P2PMarket() {

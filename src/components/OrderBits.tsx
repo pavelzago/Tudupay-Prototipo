@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Icon, MaskIcon } from './MaskIcon'
+import { BottomSheet } from './BottomSheet'
+import { Button } from './Button'
+import upload from '../assets/icons/upload.svg'
+import report from '../assets/icons/report.svg'
 import { HOUSES, HouseLogo } from './ServiceBits'
 import { bankById, type Bank } from '../lib/banks'
 import { KIND_TAG, type Order, type OrderKind, type OrderStatus } from '../lib/orders'
@@ -315,4 +319,118 @@ export function useCountdown(seconds: number, running: boolean, onEnd: () => voi
     if (running && left === 0) end.current()
   }, [left, running])
   return left
+}
+
+export type Offer = { initials: string; name: string; stats: string; price: string; fee: string; banks: string[]; eta: string; best?: boolean }
+
+/** Tarjeta de oferta de comerciante (Comercio P2P). highlight = bancos a resaltar. */
+export function OfferCard({ o, onClick, highlight }: { o: Offer; onClick: () => void; highlight?: string }) {
+  return (
+    <button type="button" onClick={onClick} className={`flex w-full flex-col gap-4 rounded-[8px] p-4 text-left active:brightness-110 ${o.best ? 'bg-[#0eb59926]' : 'bg-[#4c556e33]'}`}>
+      <span className="flex w-full items-start gap-2">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-[4px] bg-[#0eb5994d] text-[12px] leading-4 font-semibold text-title">{o.initials}</span>
+        <span className="flex min-w-px flex-1 items-start justify-between">
+          <span className="flex flex-col">
+            <span className="text-body2 font-medium text-title">{o.name}</span>
+            <span className="flex items-center gap-[2px] text-[12px] leading-4 whitespace-nowrap text-body">
+              <svg viewBox="0 0 24 24" className="size-3">
+                <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="#bfc7db" />
+              </svg>
+              {o.stats}
+            </span>
+          </span>
+          {o.best && <span className="rounded-[16px] border border-[#0eb5991a] bg-[#0eb5994d] px-4 py-[2px] text-[12px] leading-4 whitespace-nowrap text-title">Mejor precio</span>}
+        </span>
+      </span>
+      <span className="flex w-full items-start justify-between">
+        <span className="flex flex-col">
+          <span className="text-body1 font-semibold text-title">{o.price}</span>
+          <span className="text-[12px] leading-4 text-body">COP por USDT</span>
+        </span>
+        <span className="flex flex-col items-end">
+          <span className="text-body1 font-semibold text-success">{o.fee}</span>
+          <span className="text-[12px] leading-4 text-title">50.000 - 1.000.000</span>
+        </span>
+      </span>
+      <span className="flex w-full items-center justify-between">
+        <span className="flex gap-1">
+          {o.banks.map((b) => (
+            <span key={b} className={`rounded-[16px] border px-4 py-[2px] text-[12px] leading-4 text-title ${highlight === b ? 'border-[#0eb5991a] bg-[#0eb5994d]' : 'border-[#4c556e4d] bg-[#4c556e33]'}`}>
+              {b}
+            </span>
+          ))}
+        </span>
+        <span className="text-[12px] leading-4 text-body">{o.eta}</span>
+      </span>
+    </button>
+  )
+}
+
+/** Hojas "Sube el comprobante" y vista previa del archivo (Usar / Remplazar). */
+export function ReceiptSheets({
+  sheet,
+  setSheet,
+  fileName,
+  onUse,
+}: {
+  sheet: 'upload' | 'preview' | null
+  setSheet: (s: 'upload' | 'preview' | null) => void
+  fileName: string
+  onUse: () => void
+}) {
+  return (
+    <>
+        <BottomSheet open={sheet === 'upload'} onClose={() => setSheet(null)} variant="form">
+          <div className="flex w-full flex-col gap-2">
+            <p className="text-[18px] leading-6 font-medium text-title">Sube el comprobante</p>
+            <p className="text-body2 text-body">Adjunta la captura del comprobante de pago. Debe mostrar monto y fecha.</p>
+          </div>
+          <button type="button" onClick={() => setSheet('preview')} className="flex w-full flex-col items-center gap-3 rounded-[8px] border border-dashed border-[#4c556e] px-[17px] py-[13px] active:bg-white/5">
+            <Icon src={upload} className="size-8" />
+            <span className="flex flex-col items-center gap-1 whitespace-nowrap">
+              <span className="text-body2 text-title">Subir comprobante</span>
+              <span className="text-caption text-body">JPG, PNG o PDF · máx. 10 MB</span>
+            </span>
+          </button>
+          <div className="flex w-full gap-2">
+            <Button level="outline" className="flex-1" onClick={() => setSheet('preview')}>
+              Tomar foto
+            </Button>
+            <Button level="outline" className="flex-1" onClick={() => setSheet('preview')}>
+              Galeria
+            </Button>
+          </div>
+        </BottomSheet>
+
+        <BottomSheet open={sheet === 'preview'} onClose={() => setSheet(null)} variant="form">
+          <div className="flex w-full flex-col gap-3 rounded-[8px] border border-[#4c556e] bg-[#4c556e33] p-3">
+            <p className="text-body2 text-title">{fileName}</p>
+            <div className="mx-auto flex h-[100px] w-[120px] flex-col gap-2 bg-white p-3">
+              <span className="h-[3px] w-12 bg-[#c9ced8]" />
+              <span className="h-[3px] w-20 bg-[#e3e6ec]" />
+              <span className="h-[3px] w-16 bg-[#e3e6ec]" />
+              <span className="h-[3px] w-20 bg-[#e3e6ec]" />
+            </div>
+          </div>
+          <div className="flex w-full items-center gap-[10px] rounded-[8px] bg-[#4c556e33] px-4 py-3">
+            <Icon src={report} />
+            <p className="min-w-px flex-1 text-caption text-body">Al subir este documento declaro que transferí y el comprobante es auténtico.</p>
+          </div>
+          <div className="flex w-full flex-col gap-2">
+            <Button
+              className="w-full"
+              onClick={() => {
+                setSheet(null)
+                onUse()
+              }}
+            >
+              Usar este archivo
+            </Button>
+            <Button level="secondary" className="w-full" onClick={() => setSheet('upload')}>
+              Remplazar archivo
+            </Button>
+          </div>
+        </BottomSheet>
+    </>
+  )
 }

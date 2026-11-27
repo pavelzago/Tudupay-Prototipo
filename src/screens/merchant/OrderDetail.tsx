@@ -2,13 +2,12 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Screen } from '../../components/Screen'
 import { Button } from '../../components/Button'
-import { BottomSheet } from '../../components/BottomSheet'
 import { Tabs } from '../../components/Tabs'
 import { Icon, MaskIcon } from '../../components/MaskIcon'
 import { useStatusToast } from '../../components/Feedback'
 import { Composer, MyBubble, TheirBubble } from '../../components/Chat'
 import { HouseLogo, ResultIcon, SummaryCard } from '../../components/ServiceBits'
-import { BankName, FlowHeader, KindTag, Line, MAS1X2, ReceiptRow, Stars, Stepper, TimelineSection } from '../../components/OrderBits'
+import { BankName, FlowHeader, ReceiptSheets, KindTag, Line, MAS1X2, ReceiptRow, Stars, Stepper, TimelineSection } from '../../components/OrderBits'
 import { bankById } from '../../lib/banks'
 import { KIND_TITLE, orderById, receives, type Order, type OrderStage } from '../../lib/orders'
 import arrowDown from '../../assets/icons/arrow-downward.svg'
@@ -16,7 +15,6 @@ import arrowUp from '../../assets/icons/arrow-upward.svg'
 import fieldTime from '../../assets/icons/field-time.svg'
 import report from '../../assets/icons/report.svg'
 import copy from '../../assets/icons/copy.svg'
-import upload from '../../assets/icons/upload.svg'
 import closeWhite from '../../assets/icons/close-white.svg'
 import errorOutline from '../../assets/icons/error-outline.svg'
 import loader from '../../assets/icons/loader-light.svg'
@@ -345,58 +343,15 @@ function OrderDetailView({ id }: { id: string }) {
         )}
       </div>
 
-      <BottomSheet open={sheet === 'upload'} onClose={() => setSheet(null)} variant="form">
-        <div className="flex w-full flex-col gap-2">
-          <p className="text-[18px] leading-6 font-medium text-title">Sube el comprobante</p>
-          <p className="text-body2 text-body">Adjunta la captura del comprobante de pago. Debe mostrar monto y fecha.</p>
-        </div>
-        <button type="button" onClick={() => setSheet('preview')} className="flex w-full flex-col items-center gap-3 rounded-[8px] border border-dashed border-[#4c556e] px-[17px] py-[13px] active:bg-white/5">
-          <Icon src={upload} className="size-8" />
-          <span className="flex flex-col items-center gap-1 whitespace-nowrap">
-            <span className="text-body2 text-title">Subir comprobante</span>
-            <span className="text-caption text-body">JPG, PNG o PDF · máx. 10 MB</span>
-          </span>
-        </button>
-        <div className="flex w-full gap-2">
-          <Button level="outline" className="flex-1" onClick={() => setSheet('preview')}>
-            Tomar foto
-          </Button>
-          <Button level="outline" className="flex-1" onClick={() => setSheet('preview')}>
-            Galeria
-          </Button>
-        </div>
-      </BottomSheet>
-
-      <BottomSheet open={sheet === 'preview'} onClose={() => setSheet(null)} variant="form">
-        <div className="flex w-full flex-col gap-3 rounded-[8px] border border-[#4c556e] bg-[#4c556e33] p-3">
-          <p className="text-body2 text-title">comprobante_{ACCOUNT.bank}.jpg</p>
-          <div className="mx-auto flex h-[100px] w-[120px] flex-col gap-2 bg-white p-3">
-            <span className="h-[3px] w-12 bg-[#c9ced8]" />
-            <span className="h-[3px] w-20 bg-[#e3e6ec]" />
-            <span className="h-[3px] w-16 bg-[#e3e6ec]" />
-            <span className="h-[3px] w-20 bg-[#e3e6ec]" />
-          </div>
-        </div>
-        <div className="flex w-full items-center gap-[10px] rounded-[8px] bg-[#4c556e33] px-4 py-3">
-          <Icon src={report} />
-          <p className="min-w-px flex-1 text-caption text-body">Al subir este documento declaro que transferí y el comprobante es auténtico.</p>
-        </div>
-        <div className="flex w-full flex-col gap-2">
-          <Button
-            className="w-full"
-            onClick={() => {
-              setSheet(null)
-              setStage('validando')
-              toast.show('Comprobante enviado')
-            }}
-          >
-            Usar este archivo
-          </Button>
-          <Button level="secondary" className="w-full" onClick={() => setSheet('upload')}>
-            Remplazar archivo
-          </Button>
-        </div>
-      </BottomSheet>
+      <ReceiptSheets
+        sheet={sheet}
+        setSheet={setSheet}
+        fileName={`comprobante_${ACCOUNT.bank}.jpg`}
+        onUse={() => {
+          setStage('validando')
+          toast.show('Comprobante enviado')
+        }}
+      />
       {toast.node}
     </Screen>
   )
