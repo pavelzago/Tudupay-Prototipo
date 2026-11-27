@@ -23,6 +23,7 @@ import BecomeMerchant from './screens/profile/BecomeMerchant'
 import ServicesHub from './screens/services/ServicesHub'
 import Recharge from './screens/services/Recharge'
 import Prize from './screens/services/Prize'
+import CardScreen from './screens/card/Card'
 import Pending from './screens/Pending'
 
 export default function App() {
@@ -89,6 +90,7 @@ export default function App() {
             <Route path="/servicios" element={<ServicesHub />} />
             <Route path="/servicios/recargar" element={<Recharge />} />
             <Route path="/servicios/cobrar" element={<Prize />} />
+            <Route path="/tarjeta" element={<CardScreen />} />
             <Route path="*" element={<Pending />} />
           </Routes>
         </PhoneFrame>

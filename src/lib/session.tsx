@@ -10,6 +10,7 @@ type SessionData = {
   verified: boolean
   currency: string
   language: 'es' | 'en'
+  online: boolean
 }
 
 type Session = SessionData & {
@@ -29,6 +30,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     verified: false,
     currency: 'COP',
     language: 'es',
+    online: false,
   })
   const [accounts, setAccounts] = useState<Account[]>(INITIAL_ACCOUNTS)
   return (
