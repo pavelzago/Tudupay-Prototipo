@@ -31,6 +31,7 @@ import P2PMarket, { MyOrders } from './screens/merchant/P2PMarket'
 import SendWallet, { SendWalletDone } from './screens/send/SendWallet'
 import P2PFlow from './screens/p2p/P2PFlow'
 import MagicLink from './screens/magic/MagicLink'
+import { Notifications, Points } from './screens/extra/Extras'
 import Pending from './screens/Pending'
 
 export default function App() {
@@ -117,6 +118,8 @@ export default function App() {
             <Route path="/p2p" element={<P2PFlow key="dep" mode="deposito" />} />
             <Route path="/magic/recarga" element={<MagicLink key="rec" kind="recarga" />} />
             <Route path="/magic/retiro" element={<MagicLink key="ret" kind="retiro" />} />
+            <Route path="/notificaciones" element={<Notifications />} />
+            <Route path="/puntos" element={<Points />} />
             <Route path="*" element={<Pending />} />
           </Routes>
         </PhoneFrame>
