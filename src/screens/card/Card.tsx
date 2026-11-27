@@ -50,13 +50,13 @@ function DebitCard({ frozen }: { frozen: boolean }) {
         {/* Frente */}
         <div className={`absolute inset-0 overflow-clip drop-shadow-[0_8px_4px_#041225] [backface-visibility:hidden] ${frozen ? 'grayscale-[60%]' : ''}`}>
           <div className="absolute top-0 left-[-12px] h-[173px] w-[366px]">
-            <img alt="" className="absolute inset-0 block size-full max-w-none" src={exclude} />
+            <img alt="" data-keep="" className="absolute inset-0 block size-full max-w-none" src={exclude} />
           </div>
           <div className="absolute bottom-0 left-[225px] h-[173px] w-[153px] opacity-25">
-            <img alt="" className="absolute inset-0 block size-full max-w-none" src={isotipo} />
+            <img alt="" className="absolute inset-0 block size-full max-w-none" src={isotipo} data-keep="" />
           </div>
           <div className="absolute top-[125px] left-[294px] h-7 w-11">
-            <img alt="" className="absolute inset-0 block size-full max-w-none" src={brandMark} />
+            <img alt="" className="absolute inset-0 block size-full max-w-none" src={brandMark} data-keep="" />
           </div>
           <div className="absolute top-[-7px] left-[-12px] flex h-[188px] w-24 items-center justify-center">
             <p className="flex-none -rotate-90 text-[48px] leading-[96px] font-thin whitespace-nowrap text-[#bfc7db66]">Tudupay</p>
@@ -81,10 +81,10 @@ function DebitCard({ frozen }: { frozen: boolean }) {
         {/* Reverso: saldo */}
         <div className="absolute inset-0 overflow-clip drop-shadow-[0_8px_4px_#041225] [backface-visibility:hidden] [transform:rotateY(180deg)]">
           <div className="absolute top-0 right-[-12px] h-[173px] w-[366px] -scale-x-100">
-            <img alt="" className="absolute inset-0 block size-full max-w-none" src={exclude} />
+            <img alt="" data-keep="" className="absolute inset-0 block size-full max-w-none" src={exclude} />
           </div>
           <div className="absolute top-4 left-4 h-7 w-11">
-            <img alt="" className="absolute inset-0 block size-full max-w-none" src={brandMark} />
+            <img alt="" className="absolute inset-0 block size-full max-w-none" src={brandMark} data-keep="" />
           </div>
           <p className="absolute top-[50px] left-[22px] text-[12px] leading-4 text-muted">5690</p>
           <div className="absolute bottom-[16px] left-4 flex flex-col items-start text-left">

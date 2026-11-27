@@ -17,7 +17,7 @@ export function Badge({
       onClick={onClick}
       aria-pressed={active}
       className={`flex shrink-0 items-center justify-center rounded-[16px] border px-4 py-[2px] text-center whitespace-nowrap text-title ${text} ${
-        active ? 'border-[#0eb5991a] bg-[#0eb5994d]' : 'border-[#4c556e4d] bg-[#4c556e33]'
+        active ? 'badge-active border-[#0eb5991a] bg-[#0eb5994d]' : 'border-[#4c556e4d] bg-[#4c556e33]'
       }`}
     >
       {children}

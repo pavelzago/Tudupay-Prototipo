@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./theme-light.css";
 
 /* Tokens extraídos de las variables de Figma (Tudupay · tema oscuro) */
 @theme {
@@ -67,4 +68,66 @@ body {
 
 button {
   cursor: pointer;
+}
+
+/* ── Tema Light (variables de Figma, modo "Light"; página "Main — Light") ─────────────── */
+:root[data-theme="light"] {
+  --color-bg-up: #edf2fd;
+  --color-bg-down: #edf2fd;
+  --color-glow: #0eb59914;
+  --color-logo: #0b9880;
+  --color-title: #181a20;
+  --color-subtitle: #181a20;
+  --color-body: #4c556e;
+  --color-muted: #656d81;
+  --color-error: #bf2227;
+  --color-strong: #2c2f3a;
+  --color-soft: #4c556e;
+  --color-success: #1b5f2d;
+  --color-danger: #bf2227;
+  --color-warning: #7a5901;
+  --color-grey-20: #ffffff99;
+  --color-grey-30: #4c556e14;
+  --color-info: #1147921a;
+  --color-input-label: #2c2f3a;
+  --color-input-border: #656d81;
+  --color-input-placeholder: #4c556e;
+  --color-input-text: #4c556e;
+  --color-input-error: #bf2227;
+  --color-primary-disabled-text: #09090c66;
+  --color-outline: #656d81;
+  --color-divider: #bfc7db;
+}
+:root[data-theme="light"] body {
+  background: #d9e0ee;
+}
+/* Textos en blanco puro del modo oscuro → Text/Default/Title */
+:root[data-theme="light"] .text-white {
+  color: var(--color-title);
+}
+/* Primario como texto (Button/Secondary·Tertiary/Text, ButtonMenu/Select/Text) → Primary/400 */
+:root[data-theme="light"] .text-primary {
+  color: #087261;
+}
+/* Button/Secondary/Default (fondo translúcido) */
+:root[data-theme="light"] .bg-white\/5 {
+  background-color: #ffffff99;
+}
+/* Íconos SVG exportados en claro (Icon/Default oscuro en Light): se invierte la luminosidad conservando el tono.
+   Marca data-keep="" para excluir ilustraciones que ya tienen color propio. */
+:root[data-theme="light"] img[src$=".svg"]:not([data-keep]),
+:root[data-theme="light"] img[src^="data:image/svg"]:not([data-keep]) {
+  filter: invert(0.86) hue-rotate(180deg);
+}
+/* Componentes con valor Light propio (Banner/Background, Badge/Gray/Active, Set Button/Main) */
+:root[data-theme="light"] .banner-friend {
+  background-color: #0eb59933 !important;
+}
+:root[data-theme="light"] .badge-active {
+  background-color: #0b9880 !important;
+  border-color: #0b9880 !important;
+  color: #09090c;
+}
+:root[data-theme="light"] .set-main {
+  background-color: #0eb599 !important;
 }

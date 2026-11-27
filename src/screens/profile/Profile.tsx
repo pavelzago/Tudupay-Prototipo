@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Screen'
 import { Icon } from '../../components/MaskIcon'
@@ -46,10 +45,9 @@ export const initials = (name: string) =>
 /** Figma: Perfil Usuario | Perfil | Mobile (402 × 1124) · Perfil Comercial (rol comerciante) */
 export default function Profile() {
   const navigate = useNavigate()
-  const { name, email, verified, role, online, setSession } = useSession()
+  const { name, email, verified, role, online, setSession, theme } = useSession()
   const merchant = role === 'comerciante'
   const home = merchant ? '/comercio' : '/home'
-  const [dark, setDark] = useState(true)
   const toast = useToast()
 
   async function copyId() {
@@ -161,7 +159,7 @@ export default function Profile() {
                 label="Permisos"
                 onClick={() => navigate('/perfil/permisos')}
               />
-              <SettingsRow icon={<Icon src={moon} />} label="Modo oscuro" trailing={<Switch on={dark} onChange={setDark} label="Modo oscuro" />} />
+              <SettingsRow icon={<Icon src={moon} />} label="Modo oscuro" trailing={<Switch on={theme === 'dark'} onChange={(v) => setSession({ theme: v ? 'dark' : 'light' })} label="Modo oscuro" />} />
             </SettingsCard>
             <SettingsCard>
               <SettingsRow icon={<Icon src={shield} />} label="Seguridad" onClick={() => navigate('/perfil/seguridad')} />

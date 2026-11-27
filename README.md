@@ -11,6 +11,15 @@ npm run dev        # http://localhost:5173
 
 En computador se muestra dentro de un marco de teléfono de 402 × 874; en un celular ocupa toda la pantalla.
 
+## Tema claro / oscuro
+
+La página **Main — Light** del Figma son las mismas pantallas con las variables en modo Light. Se cambia de tema con:
+- el botón **☀ Modo claro / ☾ Modo oscuro** (arriba a la derecha, en computador), o
+- **Perfil › Modo oscuro**.
+
+Los colores con nombre (`title`, `body`, `muted`…) cambian en `src/index.css`. Las clases con color fijo se traducen en
+`src/theme-light.css`, que genera `python3 scripts/gen-light.py` (volver a correrlo si se agregan colores nuevos).
+
 ## Stack
 
 - Vite + React + TypeScript

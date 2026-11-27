@@ -7,7 +7,7 @@ import arrowRight from '../assets/icons/arrow-right.svg'
 /** Molecule · BannerFriend: "Invita a un amigo". */
 export function BannerFriend({ onInvite }: { onInvite?: () => void }) {
   return (
-    <div className="flex w-full flex-col items-start rounded-[8px] bg-[#4c556e33] px-6 py-4 backdrop-blur-[6px]">
+    <div className="banner-friend flex w-full flex-col items-start rounded-[8px] bg-[#4c556e33] px-6 py-4 backdrop-blur-[6px]">
       <div className="flex items-center gap-[7px]">
         <div className="flex w-[224px] flex-col items-start gap-2">
           <p className="w-full text-body2 font-semibold text-white">Invita a un amigo</p>

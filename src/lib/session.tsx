@@ -11,6 +11,7 @@ type SessionData = {
   currency: string
   language: 'es' | 'en'
   online: boolean
+  theme: 'dark' | 'light'
 }
 
 type Session = SessionData & {
@@ -34,6 +35,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       currency: 'COP',
       language: 'es',
       online: false,
+      theme: 'dark',
     }
     try {
       const saved = sessionStorage.getItem(KEY)
@@ -45,6 +47,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       sessionStorage.setItem(KEY, JSON.stringify(state))
+      document.documentElement.dataset.theme = state.theme
     } catch {
       /* sin almacenamiento: la demo sigue funcionando en memoria */
     }

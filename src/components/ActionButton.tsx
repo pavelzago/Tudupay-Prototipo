@@ -16,7 +16,7 @@ export function ActionButton({
     <button type="button" onClick={onClick} className="flex w-14 flex-col items-start gap-1">
       <span
         className={`flex h-14 w-full items-center justify-center rounded-[50px] transition-transform active:scale-95 ${
-          main ? 'bg-[#0eb59966]' : 'bg-[#4c556e4d]'
+          main ? 'set-main bg-[#0eb59966]' : 'bg-[#4c556e4d]'
         }`}
       >
         {typeof icon === 'string' ? <Icon src={icon} /> : icon}
