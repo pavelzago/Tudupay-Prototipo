@@ -28,6 +28,7 @@ import Orders from './screens/merchant/Orders'
 import OrderDetail, { DisputeChat, OrderDispute } from './screens/merchant/OrderDetail'
 import Commissions from './screens/merchant/Commissions'
 import P2PMarket, { MyOrders } from './screens/merchant/P2PMarket'
+import SendWallet, { SendWalletDone } from './screens/send/SendWallet'
 import Pending from './screens/Pending'
 
 export default function App() {
@@ -106,6 +107,8 @@ export default function App() {
             <Route path="/comercio/p2p" element={<P2PMarket />} />
             <Route path="/comercio/p2p/ordenes" element={<MyOrders />} />
             <Route path="/comercio/perfil" element={<Profile />} />
+            <Route path="/enviar/billetera" element={<SendWallet />} />
+            <Route path="/enviar/billetera/listo" element={<SendWalletDone />} />
             <Route path="*" element={<Pending />} />
           </Routes>
         </PhoneFrame>
