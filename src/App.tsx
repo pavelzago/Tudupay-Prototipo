@@ -45,6 +45,7 @@ export default function App() {
             <Route path="/recuperar/nueva" element={<NewPassword />} />
             <Route path="/recuperar/listo" element={<PasswordUpdated />} />
             <Route path="/home" element={<HomeUser />} />
+            <Route path="/home/depositar" element={<HomeUser sheet="deposito" />} />
             <Route path="*" element={<Pending />} />
           </Routes>
         </PhoneFrame>

@@ -8,6 +8,9 @@ import { Tabs } from '../../components/Tabs'
 import { Badge } from '../../components/Badge'
 import { ActivityItem, type Activity } from '../../components/ActivityItem'
 import { MenuMobile } from '../../components/MenuMobile'
+import { AssetCard } from '../../components/AssetCard'
+import { ASSETS } from '../../lib/data'
+import { DepositSheet } from './DepositSheet'
 import line from '../../assets/brand/divider-line.svg'
 import addDark from '../../assets/icons/add-dark.svg'
 import send from '../../assets/icons/send.svg'
@@ -39,7 +42,7 @@ function CoinsSwapIcon() {
 }
 
 /** Figma: Home usuario | Cop | Mobile (402 × 1165) */
-export default function HomeUser() {
+export default function HomeUser({ sheet }: { sheet?: 'deposito' }) {
   const navigate = useNavigate()
   const [hidden, setHidden] = useState(false)
   const [tab, setTab] = useState<'actividad' | 'activos'>('actividad')
@@ -72,7 +75,7 @@ export default function HomeUser() {
 
         {/* SetButton */}
         <div className="mt-[40px] flex items-center justify-center gap-6">
-          <ActionButton main icon={addDark} label="Depositar" onClick={() => navigate('/depositar')} />
+          <ActionButton main icon={addDark} label="Depositar" onClick={() => navigate('/home/depositar')} />
           <ActionButton icon={send} label="Enviar" onClick={() => navigate('/enviar')} />
           <ActionButton icon={p2p} label="P2P" onClick={() => navigate('/p2p')} />
           <ActionButton icon={<CoinsSwapIcon />} label="Convertir" onClick={() => navigate('/convertir')} />
@@ -88,7 +91,7 @@ export default function HomeUser() {
           <PointsBanner onClick={() => navigate('/puntos')} />
         </div>
 
-        <div className="mx-6 mt-[31px] flex flex-col gap-4">
+        <div className={`mx-6 flex flex-col gap-4 ${tab === 'actividad' ? 'mt-[31px]' : 'mt-4'}`}>
           <Tabs
             value={tab}
             onChange={setTab}
@@ -116,11 +119,16 @@ export default function HomeUser() {
             </div>
           </>
         ) : (
-          <div className="mx-6 mt-8 mb-10 text-body2 text-soft">Mis activos · pendiente de implementar.</div>
+          <div className="mx-6 mt-6 mb-10 flex flex-col items-start gap-2">
+            {ASSETS.map((a) => (
+              <AssetCard key={a.symbol} a={a} />
+            ))}
+          </div>
         )}
 
         <MenuMobile />
       </div>
+      <DepositSheet open={sheet === 'deposito'} onClose={() => navigate('/home')} />
     </Screen>
   )
 }
