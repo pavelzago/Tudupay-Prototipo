@@ -13,6 +13,8 @@ import { ReceiveForm, ReceiveCode } from './screens/deposit/ReceiveMoney'
 import ScanQR from './screens/send/ScanQR'
 import { SendForm, SendProcessing } from './screens/send/SendCrypto'
 import Convert from './screens/convert/Convert'
+import Profile from './screens/profile/Profile'
+import { PersonalInfo, CurrencyScreen, LanguageScreen, SecurityScreen, TwoFactor, PermissionsScreen } from './screens/profile/ProfileScreens'
 import Pending from './screens/Pending'
 
 export default function App() {
@@ -62,6 +64,13 @@ export default function App() {
             <Route path="/enviar/cripto/procesando" element={<SendProcessing />} />
             <Route path="/enviar/cripto/:coin" element={<SendForm />} />
             <Route path="/convertir" element={<Convert />} />
+            <Route path="/perfil" element={<Profile />} />
+            <Route path="/perfil/informacion" element={<PersonalInfo />} />
+            <Route path="/perfil/moneda" element={<CurrencyScreen />} />
+            <Route path="/perfil/idioma" element={<LanguageScreen />} />
+            <Route path="/perfil/seguridad" element={<SecurityScreen />} />
+            <Route path="/perfil/seguridad/2fa" element={<TwoFactor />} />
+            <Route path="/perfil/permisos" element={<PermissionsScreen />} />
             <Route path="*" element={<Pending />} />
           </Routes>
         </PhoneFrame>
