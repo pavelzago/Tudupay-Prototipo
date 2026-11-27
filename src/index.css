@@ -14,6 +14,15 @@
   --color-body: #bfc7db;
   --color-muted: #8891a7;
   --color-error: #e05256;
+  --color-strong: #edf2fd;
+  --color-soft: #9aa2b6; /* Text/Default/Muted */
+  --color-success: #48cb6b;
+  --color-danger: #ea8689;
+  --color-warning: #fee49a;
+  --color-grey-20: #4c556e33;
+  --color-grey-30: #4c556e4d;
+  --color-green-30: #0eb5994d;
+  --color-info: #11479266;
 
   --color-input-label: #bfc7db;
   --color-input-border: #8891a7;

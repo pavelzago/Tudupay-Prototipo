@@ -13,7 +13,7 @@ const SessionContext = createContext<Session | null>(null)
 
 /** Estado simulado de la demo (no hay backend). */
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState({ name: 'Juan', email: 'juancarmona@gmail.com', role: 'usuario' as Role })
+  const [state, setState] = useState({ name: 'Mario Osorio', email: 'mario@email.com', role: 'usuario' as Role })
   return (
     <SessionContext.Provider value={{ ...state, setSession: (s) => setState((p) => ({ ...p, ...s })) }}>
       {children}

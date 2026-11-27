@@ -43,7 +43,7 @@ export default function Register() {
     e.preventDefault()
     if (!canSubmit) return
     setLoading(true)
-    setSession({ name: name.trim(), email: email.trim(), role })
+    setSession({ name: `${name.trim()} ${lastName.trim().split(' ')[0]}`, email: email.trim(), role })
     setTimeout(() => navigate('/registro/verificar'), 1200)
   }
 

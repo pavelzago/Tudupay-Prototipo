@@ -7,6 +7,7 @@ import VerifyCode from './screens/auth/VerifyCode'
 import ForgotPassword from './screens/auth/ForgotPassword'
 import NewPassword from './screens/auth/NewPassword'
 import PasswordUpdated from './screens/auth/PasswordUpdated'
+import HomeUser from './screens/home/HomeUser'
 import Pending from './screens/Pending'
 
 export default function App() {
@@ -43,6 +44,7 @@ export default function App() {
             />
             <Route path="/recuperar/nueva" element={<NewPassword />} />
             <Route path="/recuperar/listo" element={<PasswordUpdated />} />
+            <Route path="/home" element={<HomeUser />} />
             <Route path="*" element={<Pending />} />
           </Routes>
         </PhoneFrame>
