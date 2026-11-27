@@ -15,6 +15,7 @@ import { SendForm, SendProcessing } from './screens/send/SendCrypto'
 import Convert from './screens/convert/Convert'
 import Profile from './screens/profile/Profile'
 import { PersonalInfo, CurrencyScreen, LanguageScreen, SecurityScreen, TwoFactor, PermissionsScreen } from './screens/profile/ProfileScreens'
+import Accounts from './screens/profile/Accounts'
 import Pending from './screens/Pending'
 
 export default function App() {
@@ -71,6 +72,7 @@ export default function App() {
             <Route path="/perfil/seguridad" element={<SecurityScreen />} />
             <Route path="/perfil/seguridad/2fa" element={<TwoFactor />} />
             <Route path="/perfil/permisos" element={<PermissionsScreen />} />
+            <Route path="/perfil/cuentas" element={<Accounts />} />
             <Route path="*" element={<Pending />} />
           </Routes>
         </PhoneFrame>
