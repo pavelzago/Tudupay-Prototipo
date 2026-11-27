@@ -22,14 +22,22 @@ function Logo({ src }: { src: string }) {
 }
 
 /** Figma: Depositar cripto | Selecciona una moneda | Mobile */
-export function SelectCoin() {
+export function SelectCoin({
+  title = 'Selecciona una moneda',
+  base = '/depositar/cripto',
+  back = '/home/depositar',
+}: {
+  title?: string
+  base?: string
+  back?: string
+}) {
   const navigate = useNavigate()
   const [q, setQ] = useState('')
   const list = COINS.filter((c) => `${c.symbol} ${c.name}`.toLowerCase().includes(q.trim().toLowerCase()))
   return (
     <Screen glow={false}>
       <div className="min-h-[874px] px-6 pt-8">
-        <ScreenHeader title="Selecciona una moneda" onBack={() => navigate('/home/depositar')} />
+        <ScreenHeader title={title} onBack={() => navigate(back)} />
         <label className="mt-6 flex w-full items-center justify-between rounded-[8px] border border-transparent bg-[#4c556e33] px-[13px] py-2">
           <input
             value={q}
@@ -47,7 +55,7 @@ export function SelectCoin() {
               title={c.symbol}
               subtitle={c.name}
               divider={i < list.length - 1}
-              onClick={() => navigate(`/depositar/cripto/${c.id}`)}
+              onClick={() => navigate(`${base}/${c.id}`)}
             />
           ))}
           {list.length === 0 && <p className="py-3 text-body2 text-soft">No encontramos esa moneda.</p>}
