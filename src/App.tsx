@@ -4,6 +4,9 @@ import { SessionProvider } from './lib/session'
 import Login from './screens/auth/Login'
 import Register from './screens/auth/Register'
 import VerifyCode from './screens/auth/VerifyCode'
+import ForgotPassword from './screens/auth/ForgotPassword'
+import NewPassword from './screens/auth/NewPassword'
+import PasswordUpdated from './screens/auth/PasswordUpdated'
 import Pending from './screens/Pending'
 
 export default function App() {
@@ -26,6 +29,20 @@ export default function App() {
                 />
               }
             />
+            <Route path="/recuperar" element={<ForgotPassword />} />
+            <Route
+              path="/recuperar/codigo"
+              element={
+                <VerifyCode
+                  title="Ingresa el código"
+                  description="Escribe el código que enviamos a tu correo. Si no lo encuentras, revisa tu carpeta de spam."
+                  next="/recuperar/nueva"
+                  cancel="/login"
+                />
+              }
+            />
+            <Route path="/recuperar/nueva" element={<NewPassword />} />
+            <Route path="/recuperar/listo" element={<PasswordUpdated />} />
             <Route path="*" element={<Pending />} />
           </Routes>
         </PhoneFrame>
