@@ -22,7 +22,7 @@ En computador se muestra dentro de un marco de teléfono de 402 × 874; en un ce
 ```
 src/
   components/   Átomos del design system (Button, Input, Divider, Logo, Screen, PhoneFrame)
-  screens/      Pantallas agrupadas por flujo (auth/, home/, …)
+  screens/      Pantallas agrupadas por flujo (auth/, home/, merchant/, p2p/, magic/, …)
   assets/       SVG e imágenes descargados de Figma
 scripts/shot.mjs  Captura de pantalla 402×874 para comparar con Figma
 ```
@@ -42,6 +42,16 @@ scripts/shot.mjs  Captura de pantalla 402×874 para comparar con Figma
 | Enviar cripto | La dirección necesita 20+ caracteres; saldo disponible 30 USDT (+1 de comisión). Si se supera aparece "Saldo insuficiente". Continuar → confirmación → procesando. |
 | Pagar con QR | Simula la lectura a los 2,5 s y alterna los dos errores del diseño. |
 | Convertir | Toca el monto para abrir el teclado. Si el monto supera el saldo aparece el toast de error; si no, convierte y vuelve al Home. La cotización se renueva cada 15 s. |
+| Enviar a Tudupay | Un ID/correo que termine en `0000` no existe; más de 30 → "Saldo insuficiente". |
+| Depositar / Enviar P2P | Monto con teclado → banco (Bolivariano no disponible) → comerciante → pago. Depósito: subir comprobante y a los 4,5 s se acredita. Envío: a los 4 s el comerciante paga y confirmas la recepción. |
+| Nota de retiro / Cobrar premio | Código que empiece por `1` → ya usado; distinto de 6 dígitos → inválido; `999999` → rechazado. A cuenta bancaria crea una orden que se completa a los 5 s. |
+| Recargar casa de apuestas | Usuario que empiece por `0` → no encontrado; PIN `0000` → recarga fallida. |
+| Cuentas | Un número que empiece por `0000` simula el error al agregar. |
+| Verificación | Completa la verificación; luego "Quiero ser comerciante" activa el rol comerciante y abre `/comercio`. |
+| Tarjeta | Toca la tarjeta para ver el saldo (reverso). Congelar/Activar. |
+| Comerciante | El chip "Pausado" pasa a "En línea" y a los 1,5 s llega una "Nueva solicitud" (25 s; desliza o toca la flecha para tomarla). Las solicitudes rotan entre Recarga, Retiro, Venta y Compra. |
+| Órdenes | Venta/Recarga: el comprador sube el comprobante a los 5 s → "Sí, recibí el pago" libera. Compra/Retiro: subir comprobante → validación de 4 s → completada. "No recibí el pago" abre la disputa. |
+| Magic Link | `/magic/recarga` y `/magic/retiro` (flujo web que abre Mas1×2). Recarga: Produbanco → sin comerciantes; Guayaquil → búsqueda lenta. Errores con `?error=valor\|proceso\|bancos\|cuentas\|orden\|comerciantes`. |
 
 ## Rutas
 
@@ -49,5 +59,10 @@ scripts/shot.mjs  Captura de pantalla 402×874 para comparar con Figma
 `/home` · `/home/depositar` · `/home/enviar`
 `/depositar/cripto` · `/depositar/cripto/:moneda` · `/depositar/cripto/:moneda/:red` · `/depositar/qr` · `/depositar/qr/codigo`
 `/enviar/cripto` · `/enviar/cripto/:moneda` · `/enviar/cripto/procesando` · `/enviar/qr` · `/convertir`
+`/enviar/billetera` · `/depositar/p2p` · `/enviar/p2p` · `/depositar/nota`
+`/perfil` (+ `/informacion`, `/moneda`, `/idioma`, `/seguridad`, `/seguridad/2fa`, `/permisos`, `/cuentas`, `/verificacion`, `/comerciante`) · `/invitar` · `/soporte` · `/notificaciones` · `/puntos`
+`/servicios` · `/servicios/recargar` · `/servicios/cobrar` · `/tarjeta`
+`/comercio` · `/comercio/ordenes` · `/comercio/ordenes/:id` (+ `/disputa`, `/disputa/chat`) · `/comercio/comisiones` · `/comercio/p2p` · `/comercio/p2p/ordenes` · `/comercio/perfil`
+`/magic/recarga` · `/magic/retiro`
 
-Las rutas sin construir muestran una pantalla "En construcción".
+Pantallas armadas con el design system porque no tienen frame mobile en el Figma: portada de Servicios, Permisos, Notificaciones y Mis puntos.
