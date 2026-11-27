@@ -11,6 +11,7 @@ import { MenuMobile } from '../../components/MenuMobile'
 import { AssetCard } from '../../components/AssetCard'
 import { ASSETS } from '../../lib/data'
 import { DepositSheet } from './DepositSheet'
+import { SendSheet } from './SendSheet'
 import line from '../../assets/brand/divider-line.svg'
 import addDark from '../../assets/icons/add-dark.svg'
 import send from '../../assets/icons/send.svg'
@@ -42,7 +43,7 @@ function CoinsSwapIcon() {
 }
 
 /** Figma: Home usuario | Cop | Mobile (402 × 1165) */
-export default function HomeUser({ sheet }: { sheet?: 'deposito' }) {
+export default function HomeUser({ sheet }: { sheet?: 'deposito' | 'enviar' }) {
   const navigate = useNavigate()
   const [hidden, setHidden] = useState(false)
   const [tab, setTab] = useState<'actividad' | 'activos'>('actividad')
@@ -76,7 +77,7 @@ export default function HomeUser({ sheet }: { sheet?: 'deposito' }) {
         {/* SetButton */}
         <div className="mt-[40px] flex items-center justify-center gap-6">
           <ActionButton main icon={addDark} label="Depositar" onClick={() => navigate('/home/depositar')} />
-          <ActionButton icon={send} label="Enviar" onClick={() => navigate('/enviar')} />
+          <ActionButton icon={send} label="Enviar" onClick={() => navigate('/home/enviar')} />
           <ActionButton icon={p2p} label="P2P" onClick={() => navigate('/p2p')} />
           <ActionButton icon={<CoinsSwapIcon />} label="Convertir" onClick={() => navigate('/convertir')} />
         </div>
@@ -129,6 +130,7 @@ export default function HomeUser({ sheet }: { sheet?: 'deposito' }) {
         <MenuMobile />
       </div>
       <DepositSheet open={sheet === 'deposito'} onClose={() => navigate('/home')} />
+      <SendSheet open={sheet === 'enviar'} onClose={() => navigate('/home')} />
     </Screen>
   )
 }
