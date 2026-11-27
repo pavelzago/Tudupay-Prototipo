@@ -52,7 +52,7 @@ export function PersonalInfo() {
         <div className="absolute top-[810px] left-6 w-[354px]">
           {confirm ? (
             <div className="flex gap-2">
-              <Button level="secondary" className="h-10 min-h-10 flex-1" onClick={() => setConfirm(false)}>
+              <Button level="secondary" size="s" className="flex-1" onClick={() => setConfirm(false)}>
                 Cancelar
               </Button>
               <button
@@ -301,7 +301,7 @@ export function TwoFactor() {
         </p>
         <div className="absolute top-[810px] left-6 w-[354px]">
           <Button
-            className="h-10 min-h-10 w-full py-1"
+            size="s" className="w-full"
             onClick={() => {
               status.show('Autenticación en dos factores activada')
               setTimeout(() => navigate('/perfil/seguridad'), 1200)
