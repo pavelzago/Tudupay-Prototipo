@@ -91,6 +91,9 @@ export default function App() {
             <Route path="/servicios/recargar" element={<Recharge />} />
             <Route path="/servicios/cobrar" element={<Prize />} />
             <Route path="/tarjeta" element={<CardScreen />} />
+            <Route path="/comercio" element={<HomeUser merchant />} />
+            <Route path="/comercio/depositar" element={<HomeUser merchant sheet="deposito" />} />
+            <Route path="/comercio/enviar" element={<HomeUser merchant sheet="enviar" />} />
             <Route path="*" element={<Pending />} />
           </Routes>
         </PhoneFrame>

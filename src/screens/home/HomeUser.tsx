@@ -2,6 +2,10 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Screen'
 import { HeaderMobile } from '../../components/HeaderMobile'
+import { MerchantHeader } from '../../components/MerchantHeader'
+import { Icon } from '../../components/MaskIcon'
+import percentage from '../../assets/icons/percentage-group.svg'
+import chevronWhite from '../../assets/icons/chevron-right-white.svg'
 import { ActionButton } from '../../components/ActionButton'
 import { BannerFriend, PointsBanner } from '../../components/Banners'
 import { Tabs } from '../../components/Tabs'
@@ -43,7 +47,34 @@ function CoinsSwapIcon() {
 }
 
 /** Figma: Home usuario | Cop | Mobile (402 × 1165) */
-export default function HomeUser({ sheet }: { sheet?: 'deposito' | 'enviar' }) {
+/** Tarjeta "Mis comisiones" del Home comerciante. */
+function CommissionCard({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="flex w-[350px] flex-col items-start overflow-clip rounded-[8px] bg-[#0eb59933] p-3 text-left active:bg-[#0eb5994d]">
+      <span className="flex w-full items-center justify-between">
+        <span className="flex min-w-px flex-1 items-center gap-2">
+          <span className="relative block size-8 shrink-0 overflow-clip">
+            <span className="absolute inset-[8.33%]">
+              <span className="absolute inset-[-2.81%]">
+                <img alt="" className="block size-full max-w-none" src={percentage} />
+              </span>
+            </span>
+          </span>
+          <span className="flex min-w-px flex-1 flex-col items-start">
+            <span className="text-body2 font-medium whitespace-nowrap text-title">Mis comisiones</span>
+            <span className="w-full text-caption text-soft">Venta 1,2% · Compra 0,9% · plataforma 0,3%</span>
+          </span>
+        </span>
+        <span className="flex items-center gap-3">
+          <span className="flex w-[72px] flex-col items-end justify-center text-body2 font-medium whitespace-nowrap text-title">$ 22,00</span>
+          <Icon src={chevronWhite} />
+        </span>
+      </span>
+    </button>
+  )
+}
+
+export default function HomeUser({ sheet, merchant }: { sheet?: 'deposito' | 'enviar'; merchant?: boolean }) {
   const navigate = useNavigate()
   const [hidden, setHidden] = useState(false)
   const [tab, setTab] = useState<'actividad' | 'activos'>('actividad')
@@ -54,7 +85,7 @@ export default function HomeUser({ sheet }: { sheet?: 'deposito' | 'enviar' }) {
   return (
     <Screen glow={false}>
       <div className="flex min-h-[874px] flex-col pb-4">
-        <HeaderMobile />
+        {merchant ? <MerchantHeader /> : <HeaderMobile />}
 
         {/* Grupo · Tu balance */}
         <div className="mt-[48px] flex flex-col items-center pl-px">
@@ -76,8 +107,8 @@ export default function HomeUser({ sheet }: { sheet?: 'deposito' | 'enviar' }) {
 
         {/* SetButton */}
         <div className="mt-[40px] flex items-center justify-center gap-6">
-          <ActionButton main icon={addDark} label="Depositar" onClick={() => navigate('/home/depositar')} />
-          <ActionButton icon={send} label="Enviar" onClick={() => navigate('/home/enviar')} />
+          <ActionButton main icon={addDark} label="Depositar" onClick={() => navigate(merchant ? '/comercio/depositar' : '/home/depositar')} />
+          <ActionButton icon={send} label="Enviar" onClick={() => navigate(merchant ? '/comercio/enviar' : '/home/enviar')} />
           <ActionButton icon={p2p} label="P2P" onClick={() => navigate('/p2p')} />
           <ActionButton icon={<CoinsSwapIcon />} label="Convertir" onClick={() => navigate('/convertir')} />
         </div>
@@ -89,10 +120,10 @@ export default function HomeUser({ sheet }: { sheet?: 'deposito' | 'enviar' }) {
             </div>
           </div>
           <BannerFriend onInvite={() => navigate('/invitar')} />
-          <PointsBanner onClick={() => navigate('/puntos')} />
+          {merchant ? <CommissionCard onClick={() => navigate('/comercio/comisiones')} /> : <PointsBanner onClick={() => navigate('/puntos')} />}
         </div>
 
-        <div className={`mx-6 flex flex-col gap-4 ${tab === 'actividad' ? 'mt-[31px]' : 'mt-4'}`}>
+        <div className={`mx-6 flex flex-col gap-4 ${tab === 'actividad' && !merchant ? 'mt-[31px]' : 'mt-4'}`}>
           <Tabs
             value={tab}
             onChange={setTab}
@@ -129,8 +160,8 @@ export default function HomeUser({ sheet }: { sheet?: 'deposito' | 'enviar' }) {
 
         <MenuMobile />
       </div>
-      <DepositSheet open={sheet === 'deposito'} onClose={() => navigate('/home')} />
-      <SendSheet open={sheet === 'enviar'} onClose={() => navigate('/home')} />
+      <DepositSheet open={sheet === 'deposito'} onClose={() => navigate(merchant ? '/comercio' : '/home')} />
+      <SendSheet open={sheet === 'enviar'} onClose={() => navigate(merchant ? '/comercio' : '/home')} />
     </Screen>
   )
 }
