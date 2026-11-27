@@ -36,7 +36,7 @@ const today = () => {
   return `${String(d.getDate()).padStart(2, '0')} ${m[d.getMonth()]} ${d.getFullYear()}`
 }
 
-function MerchantAvatar({ initials }: { initials: string }) {
+export function MerchantAvatar({ initials }: { initials: string }) {
   return (
     <span className="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-[#bfc7db] text-[12px] leading-4 font-semibold text-[#09090c]">
       {initials}
@@ -46,7 +46,7 @@ function MerchantAvatar({ initials }: { initials: string }) {
 }
 
 /** Panel "El comerciante indicó que realizó el pago" (envío P2P). */
-function ReceivedPanel({ onYes, onNo, card }: { onYes: () => void; onNo: () => void; card?: boolean }) {
+export function ReceivedPanel({ onYes, onNo, card }: { onYes: () => void; onNo: () => void; card?: boolean }) {
   return (
     <div className={`relative flex w-full flex-col gap-4 overflow-clip ${card ? 'rounded-[16px] px-6 py-6' : 'rounded-t-[16px] px-6 pt-6 pb-8 shadow-[0_-4px_4px_#041225]'}`}>
       <div className="absolute inset-0 bg-[#4c556e33] backdrop-blur-[60px]" />

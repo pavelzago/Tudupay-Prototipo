@@ -30,6 +30,7 @@ import Commissions from './screens/merchant/Commissions'
 import P2PMarket, { MyOrders } from './screens/merchant/P2PMarket'
 import SendWallet, { SendWalletDone } from './screens/send/SendWallet'
 import P2PFlow from './screens/p2p/P2PFlow'
+import MagicLink from './screens/magic/MagicLink'
 import Pending from './screens/Pending'
 
 export default function App() {
@@ -114,6 +115,8 @@ export default function App() {
             <Route path="/depositar/p2p" element={<P2PFlow key="dep" mode="deposito" />} />
             <Route path="/enviar/p2p" element={<P2PFlow key="env" mode="envio" />} />
             <Route path="/p2p" element={<P2PFlow key="dep" mode="deposito" />} />
+            <Route path="/magic/recarga" element={<MagicLink key="rec" kind="recarga" />} />
+            <Route path="/magic/retiro" element={<MagicLink key="ret" kind="retiro" />} />
             <Route path="*" element={<Pending />} />
           </Routes>
         </PhoneFrame>
