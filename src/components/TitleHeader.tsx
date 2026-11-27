@@ -24,3 +24,18 @@ export function TitleHeader({ title, subtitle, onBack }: { title: string; subtit
     </div>
   )
 }
+
+/** Solo el botón volver (IconButton s, arrow-left-alt). */
+export function BackButton({ onBack }: { onBack?: () => void }) {
+  const navigate = useNavigate()
+  return (
+    <button
+      type="button"
+      aria-label="Volver"
+      onClick={onBack ?? (() => navigate(-1))}
+      className="flex size-10 min-h-10 shrink-0 items-center justify-center rounded-md border-[1.5px] border-[#2c2f3a4d] bg-white/5 px-4 py-1 active:bg-white/10"
+    >
+      <Icon src={arrowLeft} />
+    </button>
+  )
+}
