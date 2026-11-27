@@ -30,7 +30,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       email: 'mario.osorio@email.com',
       // Las rutas de comerciante abren directamente como comerciante (útil al recargar en una presentación).
       role: location.hash.startsWith('#/comercio') ? 'comerciante' : 'usuario',
-      verified: false,
+      verified: location.hash.startsWith('#/comercio'),
       currency: 'COP',
       language: 'es',
       online: false,

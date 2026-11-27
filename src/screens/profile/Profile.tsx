@@ -19,6 +19,8 @@ import shield from '../../assets/icons/shield.svg'
 import support from '../../assets/icons/support.svg'
 import share from '../../assets/icons/share-light.svg'
 import logout from '../../assets/icons/logout.svg'
+import percentage from '../../assets/icons/percentage-group.svg'
+import { BronzeBadge } from '../../components/MerchantHeader'
 
 /** Íconos con grupo interno (insets exactos de Figma). */
 export function GroupIcon({ src, inset, inner }: { src: string; inset: string; inner: string }) {
@@ -41,10 +43,12 @@ export const initials = (name: string) =>
     .map((w) => w[0]!.toUpperCase())
     .join('')
 
-/** Figma: Perfil Usuario | Perfil | Mobile (402 × 1124) */
+/** Figma: Perfil Usuario | Perfil | Mobile (402 × 1124) · Perfil Comercial (rol comerciante) */
 export default function Profile() {
   const navigate = useNavigate()
-  const { name, email, verified } = useSession()
+  const { name, email, verified, role, online, setSession } = useSession()
+  const merchant = role === 'comerciante'
+  const home = merchant ? '/comercio' : '/home'
   const [dark, setDark] = useState(true)
   const toast = useToast()
 
@@ -59,10 +63,10 @@ export default function Profile() {
 
   return (
     <Screen glow={false}>
-      <div className="relative min-h-[1124px]">
+      <div className={`relative ${merchant ? 'min-h-[1188px]' : 'min-h-[1124px]'}`}>
         <div className="absolute top-8 left-8 flex w-[338px] items-center justify-between">
           <p className="text-center text-[18px] leading-6 font-medium whitespace-nowrap text-body">Perfil</p>
-          <button type="button" aria-label="Cerrar" onClick={() => navigate('/home')}>
+          <button type="button" aria-label="Cerrar" onClick={() => navigate(home)}>
             <Icon src={close} />
           </button>
         </div>
@@ -84,14 +88,21 @@ export default function Profile() {
                   </span>
                   <span className="flex flex-col items-start gap-1">
                     <span className="flex flex-col items-start whitespace-nowrap">
-                      <span className="text-body1 font-medium text-title">{name}</span>
+                      <span className="flex items-center gap-1 text-body1 font-medium text-title">
+                        {name}
+                        {merchant && <BronzeBadge />}
+                      </span>
                       <span className="text-[12px] leading-4 text-soft">{email}</span>
                     </span>
                     <span className="flex items-start gap-1">
-                      <span className="flex items-center justify-center rounded-[2px] bg-[#11479280] px-2 text-[12px] leading-4 whitespace-nowrap text-[#b8dbff]">
-                        Personal
-                      </span>
-                      {verified ? (
+                      {merchant ? (
+                        <span className="flex items-center justify-center rounded-[2px] bg-[#4c556e80] px-2 text-[12px] leading-4 whitespace-nowrap text-body">Comerciante</span>
+                      ) : (
+                        <span className="flex items-center justify-center rounded-[2px] bg-[#11479280] px-2 text-[12px] leading-4 whitespace-nowrap text-[#b8dbff]">
+                          Personal
+                        </span>
+                      )}
+                      {verified || merchant ? (
                         <span className="flex items-center justify-center rounded-[2px] bg-[#0eb5994d] px-2 text-[12px] leading-4 whitespace-nowrap text-[#b5f9e9]">
                           Verificado
                         </span>
@@ -106,6 +117,12 @@ export default function Profile() {
                 <Icon src={chevron} />
               </span>
             </button>
+            {merchant && (
+              <div className="flex h-14 w-full items-center justify-between rounded-[8px] bg-[#4c556e33] px-4">
+                <p className="text-body2 text-body">{online ? 'En línea' : 'Pausado'}</p>
+                <Switch on={online} onChange={(v) => setSession({ online: v })} label="En línea" />
+              </div>
+            )}
             <div className="flex h-14 w-full flex-col items-start gap-4 overflow-clip rounded-[8px] bg-[#4c556e33] p-4">
               <div className="flex w-full items-start justify-between">
                 <p className="flex gap-2 text-body2 whitespace-nowrap text-body">
@@ -123,11 +140,19 @@ export default function Profile() {
             <SettingsCard className="h-[136px]">
               <SettingsRow icon={<Icon src={dollar} />} label="Moneda" onClick={() => navigate('/perfil/moneda')} />
               <SettingsRow icon={<Icon src={bank} />} label="Cuentas" onClick={() => navigate('/perfil/cuentas')} />
-              <SettingsRow
-                icon={<GroupIcon src={handCoins} inset="12.5% 8.33%" inner="-4.17% -3.75%" />}
-                label="Quiero ser comerciante"
-                onClick={() => navigate(verified ? '/perfil/comerciante' : '/perfil/verificacion')}
-              />
+              {merchant ? (
+                <SettingsRow
+                  icon={<GroupIcon src={percentage} inset="8.33%" inner="-2.81%" />}
+                  label="Configuración de comisiones"
+                  onClick={() => navigate('/comercio/comisiones')}
+                />
+              ) : (
+                <SettingsRow
+                  icon={<GroupIcon src={handCoins} inset="12.5% 8.33%" inner="-4.17% -3.75%" />}
+                  label="Quiero ser comerciante"
+                  onClick={() => navigate(verified ? '/perfil/comerciante' : '/perfil/verificacion')}
+                />
+              )}
             </SettingsCard>
             <SettingsCard className="h-[136px]">
               <SettingsRow icon={<Icon src={language} />} label="Idioma" onClick={() => navigate('/perfil/idioma')} />
@@ -148,7 +173,7 @@ export default function Profile() {
           </div>
         </div>
 
-        <div className="absolute top-[1049px] left-6 w-[354px]">
+        <div className={`absolute left-6 w-[354px] ${merchant ? 'top-[1113px]' : 'top-[1049px]'}`}>
           <SettingsCard className="h-14">
             <SettingsRow icon={<Icon src={logout} />} label="Cerrar sesión" trailing={false} onClick={() => navigate('/login')} />
           </SettingsCard>

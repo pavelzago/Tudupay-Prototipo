@@ -26,6 +26,8 @@ import Prize from './screens/services/Prize'
 import CardScreen from './screens/card/Card'
 import Orders from './screens/merchant/Orders'
 import OrderDetail, { DisputeChat, OrderDispute } from './screens/merchant/OrderDetail'
+import Commissions from './screens/merchant/Commissions'
+import P2PMarket, { MyOrders } from './screens/merchant/P2PMarket'
 import Pending from './screens/Pending'
 
 export default function App() {
@@ -100,6 +102,10 @@ export default function App() {
             <Route path="/comercio/ordenes/:id" element={<OrderDetail />} />
             <Route path="/comercio/ordenes/:id/disputa" element={<OrderDispute />} />
             <Route path="/comercio/ordenes/:id/disputa/chat" element={<DisputeChat />} />
+            <Route path="/comercio/comisiones" element={<Commissions />} />
+            <Route path="/comercio/p2p" element={<P2PMarket />} />
+            <Route path="/comercio/p2p/ordenes" element={<MyOrders />} />
+            <Route path="/comercio/perfil" element={<Profile />} />
             <Route path="*" element={<Pending />} />
           </Routes>
         </PhoneFrame>

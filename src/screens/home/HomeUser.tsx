@@ -141,7 +141,7 @@ export default function HomeUser({ sheet, merchant }: { sheet?: 'deposito' | 'en
         <div className="mt-[40px] flex items-center justify-center gap-6">
           <ActionButton main icon={addDark} label="Depositar" onClick={() => navigate(merchant ? '/comercio/depositar' : '/home/depositar')} />
           <ActionButton icon={send} label="Enviar" onClick={() => navigate(merchant ? '/comercio/enviar' : '/home/enviar')} />
-          <ActionButton icon={p2p} label="P2P" onClick={() => navigate('/p2p')} />
+          <ActionButton icon={p2p} label="P2P" onClick={() => navigate(merchant ? '/comercio/p2p' : '/p2p')} />
           <ActionButton icon={<CoinsSwapIcon />} label="Convertir" onClick={() => navigate('/convertir')} />
         </div>
 
