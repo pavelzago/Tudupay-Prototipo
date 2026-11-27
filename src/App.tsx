@@ -19,6 +19,7 @@ import Accounts from './screens/profile/Accounts'
 import Invite from './screens/profile/Invite'
 import SupportCenter, { FaqAnswer, SupportCase } from './screens/support/Support'
 import Verification from './screens/profile/Verification'
+import BecomeMerchant from './screens/profile/BecomeMerchant'
 import Pending from './screens/Pending'
 
 export default function App() {
@@ -81,6 +82,7 @@ export default function App() {
             <Route path="/soporte/faq/:id" element={<FaqAnswer />} />
             <Route path="/soporte/caso/:id" element={<SupportCase />} />
             <Route path="/perfil/verificacion" element={<Verification />} />
+            <Route path="/perfil/comerciante" element={<BecomeMerchant />} />
             <Route path="*" element={<Pending />} />
           </Routes>
         </PhoneFrame>
