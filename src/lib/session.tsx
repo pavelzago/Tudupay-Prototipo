@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
+import { createContext, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { INITIAL_ACCOUNTS, type Account } from './banks'
 
 export type Role = 'usuario' | 'comerciante'
@@ -19,19 +19,36 @@ type Session = SessionData & {
   setAccounts: Dispatch<SetStateAction<Account[]>>
 }
 
+const KEY = 'tudupay-session'
 const SessionContext = createContext<Session | null>(null)
 
 /** Estado simulado de la demo (no hay backend). */
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<SessionData>({
-    name: 'Mario Osorio',
-    email: 'mario.osorio@email.com',
-    role: 'usuario',
-    verified: false,
-    currency: 'COP',
-    language: 'es',
-    online: false,
+  const [state, setState] = useState<SessionData>(() => {
+    const initial: SessionData = {
+      name: 'Mario Osorio',
+      email: 'mario.osorio@email.com',
+      // Las rutas de comerciante abren directamente como comerciante (útil al recargar en una presentación).
+      role: location.hash.startsWith('#/comercio') ? 'comerciante' : 'usuario',
+      verified: false,
+      currency: 'COP',
+      language: 'es',
+      online: false,
+    }
+    try {
+      const saved = sessionStorage.getItem(KEY)
+      return saved ? { ...initial, ...JSON.parse(saved) } : initial
+    } catch {
+      return initial
+    }
   })
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify(state))
+    } catch {
+      /* sin almacenamiento: la demo sigue funcionando en memoria */
+    }
+  }, [state])
   const [accounts, setAccounts] = useState<Account[]>(INITIAL_ACCOUNTS)
   return (
     <SessionContext.Provider value={{ ...state, setSession: (s) => setState((p) => ({ ...p, ...s })), accounts, setAccounts }}>

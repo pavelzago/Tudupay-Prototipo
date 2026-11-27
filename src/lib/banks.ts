@@ -1,5 +1,6 @@
 import pichincha from '../assets/banks/pichincha.webp'
 import guayaquil from '../assets/banks/guayaquil.webp'
+import internacional from '../assets/banks/internacional.webp'
 
 export type Bank = { id: string; name: string; short: string; logo?: string }
 export type Account = { id: string; bank: string; holder: string; last4: string; type: 'Ahorros' | 'Corriente' }
@@ -7,8 +8,9 @@ export type Account = { id: string; bank: string; holder: string; last4: string;
 export const BANKS: Bank[] = [
   { id: 'pichincha', name: 'Banco Pichincha', short: 'Pichincha', logo: pichincha },
   { id: 'guayaquil', name: 'Banco de Guayaquil', short: 'Guayaquil', logo: guayaquil },
-  { id: 'internacional', name: 'Banco Internacional', short: 'Internacional' },
+  { id: 'internacional', name: 'Banco Internacional', short: 'Internacional', logo: internacional },
   { id: 'produbanco', name: 'Produbanco', short: 'Produbanco' },
+  { id: 'bolivariano', name: 'Banco Bolivariano', short: 'Bolivariano' },
 ]
 
 export const bankById = (id: string) => BANKS.find((b) => b.id === id) ?? BANKS[0]

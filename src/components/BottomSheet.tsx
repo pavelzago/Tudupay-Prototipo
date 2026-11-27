@@ -16,7 +16,7 @@ export function BottomSheet({
   open: boolean
   onClose: () => void
   children: ReactNode
-  variant?: 'menu' | 'confirm' | 'form'
+  variant?: 'menu' | 'confirm' | 'form' | 'request'
 }) {
   const [target, setTarget] = useState<HTMLElement | null>(null)
   const [shown, setShown] = useState(false)
@@ -31,7 +31,9 @@ export function BottomSheet({
   if (!open || !target) return null
 
   const panel =
-    variant === 'menu'
+    variant === 'request'
+      ? { pad: 'p-8 gap-6', blur: 'backdrop-blur-[60px]', shadow: 'shadow-[0_-4px_4px_#041225]', inner: 'gap-6' }
+      : variant === 'menu'
       ? { pad: 'px-8 py-6 gap-4', blur: 'backdrop-blur-[60px]', shadow: 'shadow-[0_-4px_4px_#041225]', inner: 'gap-4' }
       : variant === 'form'
         ? { pad: 'px-8 py-6 gap-4', blur: 'backdrop-blur-[200px]', shadow: 'shadow-[0_-4px_4px_#041225]', inner: 'gap-4' }

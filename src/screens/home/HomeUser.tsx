@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Screen'
 import { HeaderMobile } from '../../components/HeaderMobile'
@@ -16,6 +16,10 @@ import { AssetCard } from '../../components/AssetCard'
 import { ASSETS } from '../../lib/data'
 import { DepositSheet } from './DepositSheet'
 import { SendSheet } from './SendSheet'
+import { RequestSheet } from '../merchant/RequestSheet'
+import { useSession } from '../../lib/session'
+import { useStatusToast } from '../../components/Feedback'
+import { REQUESTS } from '../../lib/orders'
 import line from '../../assets/brand/divider-line.svg'
 import addDark from '../../assets/icons/add-dark.svg'
 import send from '../../assets/icons/send.svg'
@@ -79,6 +83,34 @@ export default function HomeUser({ sheet, merchant }: { sheet?: 'deposito' | 'en
   const [hidden, setHidden] = useState(false)
   const [tab, setTab] = useState<'actividad' | 'activos'>('actividad')
   const [filter, setFilter] = useState<Filter>('Todos')
+  // Comerciante: al ponerse "En línea" llega una "Nueva solicitud" (rota entre los 4 tipos del Figma).
+  const { online } = useSession()
+  const [req, setReq] = useState<number | null>(null)
+  const nextReq = useRef(0)
+  const wasOnline = useRef(online)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const toast = useStatusToast()
+  const queueRequest = (ms: number) => {
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => {
+      setReq(nextReq.current % REQUESTS.length)
+      nextReq.current += 1
+    }, ms)
+  }
+  useEffect(() => {
+    if (merchant && online && !wasOnline.current) queueRequest(1500)
+    if (!online) {
+      clearTimeout(timer.current)
+      setReq(null)
+    }
+    wasOnline.current = online
+  }, [online, merchant]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const closeReq = (msg: string) => {
+    setReq(null)
+    toast.show(msg, 'gray')
+    if (online) queueRequest(10000)
+  }
 
   const items = filter === 'Todos' ? ACTIVITY : ACTIVITY.filter((a) => a.filter === filter)
 
@@ -160,6 +192,19 @@ export default function HomeUser({ sheet, merchant }: { sheet?: 'deposito' | 'en
 
         <MenuMobile />
       </div>
+      {merchant && (
+        <RequestSheet
+          request={req === null ? null : REQUESTS[req]}
+          onTake={() => {
+            const r = REQUESTS[req!]
+            setReq(null)
+            navigate(`/comercio/ordenes/${r.orderId}`)
+          }}
+          onDismiss={() => closeReq('Solicitud rechazada')}
+          onExpire={() => closeReq('La solicitud expiró')}
+        />
+      )}
+      {toast.node}
       <DepositSheet open={sheet === 'deposito'} onClose={() => navigate(merchant ? '/comercio' : '/home')} />
       <SendSheet open={sheet === 'enviar'} onClose={() => navigate(merchant ? '/comercio' : '/home')} />
     </Screen>

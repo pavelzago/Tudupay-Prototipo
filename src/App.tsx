@@ -24,6 +24,8 @@ import ServicesHub from './screens/services/ServicesHub'
 import Recharge from './screens/services/Recharge'
 import Prize from './screens/services/Prize'
 import CardScreen from './screens/card/Card'
+import Orders from './screens/merchant/Orders'
+import OrderDetail, { DisputeChat, OrderDispute } from './screens/merchant/OrderDetail'
 import Pending from './screens/Pending'
 
 export default function App() {
@@ -94,6 +96,10 @@ export default function App() {
             <Route path="/comercio" element={<HomeUser merchant />} />
             <Route path="/comercio/depositar" element={<HomeUser merchant sheet="deposito" />} />
             <Route path="/comercio/enviar" element={<HomeUser merchant sheet="enviar" />} />
+            <Route path="/comercio/ordenes" element={<Orders />} />
+            <Route path="/comercio/ordenes/:id" element={<OrderDetail />} />
+            <Route path="/comercio/ordenes/:id/disputa" element={<OrderDispute />} />
+            <Route path="/comercio/ordenes/:id/disputa/chat" element={<DisputeChat />} />
             <Route path="*" element={<Pending />} />
           </Routes>
         </PhoneFrame>
