@@ -8,6 +8,7 @@ import ForgotPassword from './screens/auth/ForgotPassword'
 import NewPassword from './screens/auth/NewPassword'
 import PasswordUpdated from './screens/auth/PasswordUpdated'
 import HomeUser from './screens/home/HomeUser'
+import { SelectCoin, SelectNetwork, DepositAddress } from './screens/deposit/DepositCrypto'
 import Pending from './screens/Pending'
 
 export default function App() {
@@ -46,6 +47,9 @@ export default function App() {
             <Route path="/recuperar/listo" element={<PasswordUpdated />} />
             <Route path="/home" element={<HomeUser />} />
             <Route path="/home/depositar" element={<HomeUser sheet="deposito" />} />
+            <Route path="/depositar/cripto" element={<SelectCoin />} />
+            <Route path="/depositar/cripto/:coin" element={<SelectNetwork />} />
+            <Route path="/depositar/cripto/:coin/:network" element={<DepositAddress />} />
             <Route path="*" element={<Pending />} />
           </Routes>
         </PhoneFrame>
