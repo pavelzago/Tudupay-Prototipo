@@ -11,6 +11,14 @@ npm run dev        # http://localhost:5173
 
 En computador se muestra dentro de un marco de teléfono de 402 × 874; en un celular ocupa toda la pantalla.
 
+## Publicación (GitHub Pages)
+
+Sitio: https://pavelzago.github.io/Tudupay-Prototipo/
+
+**Cada push a `main` se publica solo**: el workflow `.github/workflows/deploy.yml` compila y sube `dist/` a la rama
+`gh-pages` (tarda 1–2 min; el progreso se ve en la pestaña *Actions* del repo). Si el build falla (p. ej. un error de
+TypeScript), no se publica y queda la versión anterior. `npm run deploy` sigue sirviendo para publicar a mano.
+
 ## Tema claro / oscuro
 
 La página **Main — Light** del Figma son las mismas pantallas con las variables en modo Light. Se cambia de tema con:
