@@ -7,7 +7,7 @@ import { Icon } from '../../components/MaskIcon'
 import percentage from '../../assets/icons/percentage-group.svg'
 import chevronWhite from '../../assets/icons/chevron-right-white.svg'
 import { ActionButton } from '../../components/ActionButton'
-import { BannerFriend, PointsBanner } from '../../components/Banners'
+import { BannerFriend, MerchantPointsBanner, MerchantRetosBanner, PeakHoursBanner, PointsBanner } from '../../components/Banners'
 import { Tabs } from '../../components/Tabs'
 import { Badge } from '../../components/Badge'
 import { ActivityItem, type Activity } from '../../components/ActivityItem'
@@ -115,10 +115,11 @@ export default function HomeUser({ sheet, merchant }: { sheet?: 'deposito' | 'en
   const items = filter === 'Todos' ? ACTIVITY : ACTIVITY.filter((a) => a.filter === filter)
 
   return (
-    <Screen glow={false}>
-      <div className="flex min-h-[874px] flex-col pb-4">
+    <Screen glow={false} layout="fixed">
+      <div className="flex h-full flex-col">
         {merchant ? <MerchantHeader /> : <HeaderMobile />}
 
+        <div className="flex-1 overflow-y-auto [scrollbar-width:none]">
         {/* Grupo · Tu balance */}
         <div className="mt-[48px] flex flex-col items-center pl-px">
           <div className="flex w-full items-center justify-center gap-2">
@@ -151,8 +152,17 @@ export default function HomeUser({ sheet, merchant }: { sheet?: 'deposito' | 'en
               <img alt="" className="block size-full max-w-none" src={line} />
             </div>
           </div>
-          <BannerFriend onInvite={() => navigate('/invitar')} />
-          {merchant ? <CommissionCard onClick={() => navigate('/comercio/comisiones')} /> : <PointsBanner onClick={() => navigate('/puntos')} />}
+          {!merchant && <BannerFriend onInvite={() => navigate('/invitar')} />}
+          {merchant ? (
+            <>
+              <PeakHoursBanner onClick={() => navigate('/comercio/ordenes?tab=disponibles')} />
+              <CommissionCard onClick={() => navigate('/comercio/comisiones')} />
+              <MerchantPointsBanner onClick={() => navigate('/comercio/puntos')} />
+              <MerchantRetosBanner onClick={() => navigate('/comercio/retos')} />
+            </>
+          ) : (
+            <PointsBanner onClick={() => navigate('/puntos')} />
+          )}
         </div>
 
         <div className={`mx-6 flex flex-col gap-4 ${tab === 'actividad' && !merchant ? 'mt-[31px]' : 'mt-4'}`}>
@@ -183,12 +193,13 @@ export default function HomeUser({ sheet, merchant }: { sheet?: 'deposito' | 'en
             </div>
           </>
         ) : (
-          <div className="mx-6 mt-6 mb-10 flex flex-col items-start gap-2">
+          <div className="mx-6 mt-6 mb-6 flex flex-col items-start gap-2">
             {ASSETS.map((a) => (
               <AssetCard key={a.symbol} a={a} />
             ))}
           </div>
         )}
+        </div>{/* fin scroll */}
 
         <MenuMobile />
       </div>

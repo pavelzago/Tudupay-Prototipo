@@ -28,6 +28,9 @@ import Orders from './screens/merchant/Orders'
 import OrderDetail, { DisputeChat, OrderDispute } from './screens/merchant/OrderDetail'
 import Commissions from './screens/merchant/Commissions'
 import P2PMarket, { MyOrders } from './screens/merchant/P2PMarket'
+import CommissionConfig from './screens/merchant/CommissionConfig'
+import LostCommissions from './screens/merchant/LostCommissions'
+import { MerchantPoints, MerchantRetos, MerchantLeaderboard } from './screens/merchant/MerchantGamification'
 import SendWallet, { SendWalletDone } from './screens/send/SendWallet'
 import P2PFlow from './screens/p2p/P2PFlow'
 import MagicLink from './screens/magic/MagicLink'
@@ -107,6 +110,11 @@ export default function App() {
             <Route path="/comercio/ordenes/:id/disputa" element={<OrderDispute />} />
             <Route path="/comercio/ordenes/:id/disputa/chat" element={<DisputeChat />} />
             <Route path="/comercio/comisiones" element={<Commissions />} />
+            <Route path="/comercio/comisiones/configurar" element={<CommissionConfig />} />
+            <Route path="/comercio/comisiones-perdidas" element={<LostCommissions />} />
+            <Route path="/comercio/puntos" element={<MerchantPoints />} />
+            <Route path="/comercio/retos" element={<MerchantRetos />} />
+            <Route path="/comercio/ranking" element={<MerchantLeaderboard />} />
             <Route path="/comercio/p2p" element={<P2PMarket />} />
             <Route path="/comercio/p2p/ordenes" element={<MyOrders />} />
             <Route path="/comercio/perfil" element={<Profile />} />

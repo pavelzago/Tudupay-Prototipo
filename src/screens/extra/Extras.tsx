@@ -7,7 +7,6 @@ import { Button } from '../../components/Button'
 import { Icon } from '../../components/MaskIcon'
 import { SubtleDivider } from '../../components/ActivityItem'
 import { useStatusToast } from '../../components/Feedback'
-import { BronzeBadge } from '../../components/MerchantHeader'
 import { useSession } from '../../lib/session'
 import arrowDown from '../../assets/icons/arrow-downward.svg'
 import arrowUp from '../../assets/icons/arrow-upward.svg'
@@ -91,69 +90,167 @@ export function Notifications() {
 }
 
 const HISTORY = [
-  { title: 'Recarga Mas1×2', date: '16 sep', pts: '+ 24' },
-  { title: 'Envío a Daniela R.', date: '16 sep', pts: '+ 16' },
-  { title: 'Invitaste a un amigo', date: '12 sep', pts: '+ 50' },
-  { title: 'Canje: 1 USDT', date: '10 sep', pts: '- 100' },
+  { title: 'Recarga Mas1×2',       date: 'Hoy 11:24', pts: '+24'  },
+  { title: 'Envío a Daniela R.',   date: 'Hoy 10:12', pts: '+16'  },
+  { title: 'Invitaste a un amigo', date: 'Ayer',       pts: '+50'  },
+  { title: 'Canje: $1 USDT',       date: '10 sep',     pts: '-100' },
 ]
 
-/** Puntos (banner de Home). Sin frame mobile en el Figma: se arma con el design system. */
+const USER_REDEEMS = [
+  { title: '$1 USDT a tu wallet',          sub: 'Se acredita al instante',                        cost: 1000 },
+  { title: '$5 USDT a tu wallet',          sub: 'Ahorras 500 pts',                                cost: 4500 },
+  { title: 'Recarga sin comisión',         sub: 'Un uso en recargas o cobros por transferencia',  cost: 2000 },
+  { title: 'Apuesta gratis de $10 en GolMax', sub: 'Patrocinado por GolMax',                      cost: 3000 },
+  { title: 'Recarga sin comisión',         sub: 'Un uso en recargas o cobros por transferencia',  cost: 2000 },
+  { title: '$10 USDT a tu wallet',         sub: 'Ahorras 500 pts',                                cost: 8500 },
+]
+
+const HOW_TO_EARN = [
+  { title: 'Orden P2P o de casa completada', rate: '0.5 pts por $1' },
+  { title: 'Compras con tarjeta',            rate: '1 pt por $1'    },
+  { title: 'Tus propias recargas a casas',   rate: '1–2 pts por $1' },
+  { title: 'Invita a un comerciante',        rate: '1,000 pts'      },
+]
+
+/** Figma: Puntos — Canjear / Cómo ganar / Historial */
 export function Points() {
   const navigate = useNavigate()
-  const [points, setPoints] = useState(380)
+  const [points, setPoints] = useState(2500)
+  const [tab, setTab] = useState<'canjear' | 'ganar' | 'historial'>('canjear')
   const toast = useStatusToast()
-  const goal = 500
+  const [floats, setFloats] = useState<{ id: number; idx: number }[]>([])
+
+  function redeem(cost: number, idx: number) {
+    if (points < cost) return
+    const id = Date.now()
+    setPoints((p) => p - cost)
+    setFloats((f) => [...f, { id, idx }])
+    toast.show(`Canjeaste ${cost.toLocaleString('es-CO')} pts`)
+    setTimeout(() => setFloats((f) => f.filter((x) => x.id !== id)), 950)
+  }
+
   return (
-    <Screen glow={false}>
-      <div className="flex min-h-[874px] flex-col px-6 pt-8 pb-8">
-        <ScreenHeader title="Mis puntos" onBack={() => navigate('/home')} />
-        <div className="mt-6 flex flex-col gap-4 rounded-[12px] border border-[#4c556e66] bg-[#4c556e33] p-4">
-          <div className="flex items-center justify-between">
-            <span className="flex items-center gap-2 text-body2 text-body">
-              Nivel Bronce <BronzeBadge />
-            </span>
-            <span className="text-[12px] leading-4 text-muted">Siguiente: Plata</span>
-          </div>
-          <p className="text-[40px] leading-[56px] font-medium text-title">
-            {points} <span className="text-body1 text-body">pts</span>
-          </p>
-          <div className="flex flex-col gap-1">
-            <div className="h-2 w-full rounded-[16px] bg-[#4c556e80]">
-              <div className="h-2 rounded-[16px] bg-logo transition-[width]" style={{ width: `${Math.min(100, (points / goal) * 100)}%` }} />
-            </div>
-            <p className="text-[12px] leading-4 text-muted">Te faltan {Math.max(0, goal - points)} pts para subir a Plata</p>
-          </div>
-        </div>
-        <div className="mt-4 rounded-[8px] bg-[#0eb5991a] px-4 py-3 text-body2 text-body">Gana 1 punto por cada dólar que muevas y 50 por cada amigo que invites.</div>
-        <p className="mt-6 text-body1 font-medium text-white">Historial</p>
-        <div className="mt-4 flex flex-col gap-4">
-          {HISTORY.map((h, i) => (
-            <div key={i} className="flex flex-col gap-3">
-              <div className="flex items-start justify-between">
-                <div className="flex flex-col gap-[2px]">
-                  <p className="text-body2 font-medium text-strong">{h.title}</p>
-                  <p className="text-[12px] leading-4 text-soft">{h.date}</p>
-                </div>
-                <p className={`text-body2 font-medium ${h.pts.startsWith('+') ? 'text-success' : 'text-danger'}`}>{h.pts} pts</p>
+    <Screen glow={false} layout="fixed">
+      <div className="flex h-full flex-col">
+        {/* Header + tarjeta + tabs — fijos */}
+        <div className="shrink-0 px-6 pt-8">
+          <ScreenHeader title="Puntos" onBack={() => navigate('/home')} />
+
+          {/* Tarjeta de puntos */}
+          <div className="mt-6 flex items-center overflow-clip rounded-[8px] bg-[rgba(212,253,252,0.2)] px-4 py-6 animate-[slide-up_0.4s_ease-out_both]">
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center gap-1">
+                <img src={diamond} alt="" className="size-3" style={{ filter: 'brightness(0) invert(1) sepia(1) saturate(2) hue-rotate(140deg)' }} />
+                <p className="text-body2 text-logo">Tus puntos</p>
               </div>
-              {i < HISTORY.length - 1 && <SubtleDivider />}
+              <div className="flex items-end gap-[2px]">
+                <p key={points} className="text-[33px] leading-[48px] font-semibold text-logo tabular-nums animate-[count-enter_0.3s_ease-out_both]">
+                  {points.toLocaleString('es-CO')}
+                </p>
+                <p className="mb-[6px] text-body2 text-logo">pts</p>
+              </div>
+              <p className="text-[12px] leading-4 text-logo/70">
+                ≈ ${((points / 1000) * 1.37).toFixed(2)} en saldo · +293 pts este mes
+              </p>
             </div>
-          ))}
+          </div>
+
+          {/* Tabs */}
+          <div className="mt-4">
+            <Tabs
+              value={tab}
+              onChange={setTab}
+              options={[
+                { value: 'canjear',   label: 'Canjear'     },
+                { value: 'ganar',     label: 'Cómo ganar'  },
+                { value: 'historial', label: 'Historial'   },
+              ]}
+            />
+          </div>
         </div>
-        <div className="mt-auto flex flex-col gap-3 pt-8">
-          <Button
-            className="w-full"
-            disabled={points < 100}
-            onClick={() => {
-              setPoints((p) => p - 100)
-              toast.show('Canjeaste 100 pts por 1 USDT')
-            }}
-          >
-            Canjear 100 pts por 1 USDT
-          </Button>
-          <Button level="secondary" className="w-full" onClick={() => navigate('/invitar')}>
-            Invitar amigos
-          </Button>
+
+        {/* Contenido scrolleable */}
+        <div className="flex-1 overflow-y-auto [scrollbar-width:none] px-6 pb-8">
+
+          {tab === 'canjear' && (
+            <div className="mt-4 flex flex-col gap-3">
+              {USER_REDEEMS.map((r, i) => {
+                const canAfford = points >= r.cost
+                const missing = r.cost - points
+                return (
+                  <div key={i} className="flex flex-col gap-3" style={{ animation: `slide-up 0.4s ease-out ${i * 0.07}s both` }}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex flex-col gap-[2px]">
+                        <p className="text-body2 font-medium text-strong">{r.title}</p>
+                        <p className="text-[12px] leading-4 text-muted">{r.sub}</p>
+                        <p className="text-[12px] leading-4 text-logo">{r.cost.toLocaleString('es-CO')} pts</p>
+                      </div>
+                      <div className="relative shrink-0">
+                        {floats.filter((f) => f.idx === i).map((f) => (
+                          <span key={f.id} className="pointer-events-none absolute right-0 -top-2 text-[13px] font-semibold text-primary" style={{ animation: 'float-up 0.9s ease-out forwards' }}>
+                            −{r.cost.toLocaleString('es-CO')}
+                          </span>
+                        ))}
+                        {canAfford ? (
+                          <button
+                            type="button"
+                            onClick={() => redeem(r.cost, i)}
+                            className="flex min-h-12 items-center justify-center px-4 py-2 text-body2 font-medium text-primary active:opacity-70"
+                          >
+                            Canjear
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled
+                            className="flex min-h-12 items-center justify-center rounded-[8px] border-[1.5px] border-[#8891a7] bg-white/5 px-4 py-2 text-body2 font-medium text-muted"
+                          >
+                            Faltan {missing.toLocaleString('es-CO')}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    {i < USER_REDEEMS.length - 1 && <SubtleDivider />}
+                  </div>
+                )
+              })}
+            </div>
+          )}
+
+          {tab === 'ganar' && (
+            <div className="mt-4 flex flex-col gap-2">
+              {HOW_TO_EARN.map((item, i) => (
+                <div
+                  key={i}
+                  className="flex items-center justify-between rounded-[8px] border border-[#11479266] bg-[#11479226] px-3 py-4"
+                  style={{ animation: `slide-up 0.4s ease-out ${i * 0.08}s both` }}
+                >
+                  <p className="text-body2 font-medium text-title">{item.title}</p>
+                  <p className="shrink-0 text-body2 font-medium text-logo">{item.rate}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {tab === 'historial' && (
+            <div className="mt-4 flex flex-col gap-4 animate-[fade-in_0.3s_ease-out_both]">
+              {HISTORY.map((h, i) => (
+                <div key={i} className="flex flex-col gap-3" style={{ animation: `slide-up 0.35s ease-out ${i * 0.07}s both` }}>
+                  <div className="flex items-start justify-between">
+                    <div className="flex flex-col gap-[2px]">
+                      <p className="text-body2 font-medium text-strong">{h.title}</p>
+                      <p className="text-[12px] leading-4 text-soft">{h.date}</p>
+                    </div>
+                    <p className={`shrink-0 text-body2 font-medium ${h.pts.startsWith('+') ? 'text-success' : 'text-danger'}`}>
+                      {h.pts} pts
+                    </p>
+                  </div>
+                  {i < HISTORY.length - 1 && <SubtleDivider />}
+                </div>
+              ))}
+            </div>
+          )}
+
         </div>
       </div>
       {toast.node}
