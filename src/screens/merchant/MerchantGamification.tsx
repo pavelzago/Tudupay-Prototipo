@@ -147,7 +147,6 @@ function StreakCard() {
 // ─── MerchantPoints ─────────────────────────────────────────────────────────
 
 const INITIAL_PTS = 240
-const PTS_GOAL = 500
 
 const PTS_HISTORY = [
   { title: 'Orden completada #42715', date: 'Hoy 11:24',  pts: '+10'  },
