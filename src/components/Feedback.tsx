@@ -92,9 +92,9 @@ export function OptionCard({ title, subtitle, checked, onClick }: { title: strin
 /** Pantalla de carga (círculos concéntricos + codex:loader). */
 export function LoaderScreen() {
   return (
-    <Screen glow={false}>
-      <div className="relative min-h-[874px]">
-        <BigLoader className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+    <Screen glow={false} layout="fixed">
+      <div className="flex h-full items-center justify-center">
+        <BigLoader />
       </div>
     </Screen>
   )

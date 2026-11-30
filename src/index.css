@@ -70,6 +70,79 @@ button {
   cursor: pointer;
 }
 
+/* ── Animación "Congelar tarjeta" ─────────────────────────────────────────────────────── */
+@keyframes frost-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes snow-fall {
+  0%  { transform: translate(0px, -8px);   opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate(4px, 90px); }
+  90% { opacity: 0.65; }
+  100%{ transform: translate(-2px, 185px); opacity: 0; }
+}
+
+/* ── Animaciones UI generales ────────────────────────────────────────────────────────── */
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes bar-grow {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+@keyframes shimmer {
+  from { background-position: 200% center; }
+  to   { background-position: -200% center; }
+}
+@keyframes pulse-ring {
+  0%   { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+@keyframes float-up {
+  0%   { opacity: 1; transform: translateY(0) scale(1); }
+  80%  { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(-52px) scale(0.75); }
+}
+@keyframes bounce-in {
+  0%   { transform: scale(0.4); opacity: 0; }
+  60%  { transform: scale(1.15); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes count-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 #0eb59966; }
+  50%       { box-shadow: 0 0 14px 6px #0eb59922; }
+}
+@keyframes flame-flicker {
+  0%   { transform: scaleX(1)    scaleY(1)    translateY(0); }
+  30%  { transform: scaleX(0.96) scaleY(1.04) translateY(-2px); }
+  60%  { transform: scaleX(1.04) scaleY(0.97) translateY(1px); }
+  100% { transform: scaleX(0.98) scaleY(1.02) translateY(-1px); }
+}
+@keyframes spark-rise {
+  0%   { opacity: 1; transform: translateY(0)    scale(1); }
+  100% { opacity: 0; transform: translateY(-52px) scale(0.3); }
+}
+@keyframes sheet-up {
+  from { transform: translateY(110%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, #4c556e33 25%, #4c556e66 50%, #4c556e33 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+}
+
 /* ── Tema Light (variables de Figma, modo "Light"; página "Main — Light") ─────────────── */
 :root[data-theme="light"] {
   --color-bg-up: #edf2fd;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Screen'
 import { ScreenHeader } from '../../components/ScreenHeader'
@@ -49,7 +50,7 @@ export function MerchantAvatar({ initials }: { initials: string }) {
 export function ReceivedPanel({ onYes, onNo, card }: { onYes: () => void; onNo: () => void; card?: boolean }) {
   return (
     <div className={`relative flex w-full flex-col gap-4 overflow-clip ${card ? 'rounded-[16px] px-6 py-6' : 'rounded-t-[16px] px-6 pt-6 pb-8 shadow-[0_-4px_4px_#041225]'}`}>
-      <div className="absolute inset-0 bg-[#4c556e33] backdrop-blur-[60px]" />
+      <div className="absolute inset-0 bg-[#0a1628ee] backdrop-blur-[40px]" />
       <div className="relative flex flex-col gap-2">
         <p className="text-[18px] leading-6 font-medium text-title">El comerciante indicó que realizó el pago</p>
         <p className="text-body2 text-body">Verifica que el dinero haya llegado a tu cuenta antes de confirmar la recepción.</p>
@@ -555,6 +556,7 @@ export default function P2PFlow({ mode }: { mode: Mode }) {
                     <p className="text-body2 text-body">
                       El comerciante ya aceptó tu orden y está realizando la transferencia. Te avisaremos cuando el comprobante esté disponible. Por ahora, solo debes esperar.
                     </p>
+                    {pay === 'received' && <div className="h-[200px]" />}
                   </div>
                 </TimelineSection>
               )}
@@ -589,10 +591,11 @@ export default function P2PFlow({ mode }: { mode: Mode }) {
                   <img alt="" src={loader} className="size-5 animate-spin opacity-60" /> Recibiendo pago
                 </button>
               </div>
-            ) : (
-              <div className="sticky bottom-0 mt-auto">
+            ) : createPortal(
+              <div className="absolute bottom-0 left-0 right-0 z-50 animate-[sheet-up_0.45s_cubic-bezier(0.32,0.72,0,1)_both]">
                 <ReceivedPanel onYes={() => setStep('done')} onNo={dispute} />
-              </div>
+              </div>,
+              document.getElementById('phone-overlay')!,
             )}
           </>
         ) : (

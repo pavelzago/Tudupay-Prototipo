@@ -10,7 +10,7 @@ export type Msg = { from: 'me' | 'them'; text: ReactNode }
 export function MyBubble({ children }: { children: ReactNode }) {
   return (
     <div className="flex w-full flex-col items-end justify-center">
-      <div className="flex max-w-[278px] items-center justify-center rounded-t-[16px] rounded-bl-[16px] bg-[#0eb5994d] px-4 py-2">
+      <div className="flex max-w-[340px] items-center justify-center rounded-t-[16px] rounded-bl-[16px] bg-[#0eb5994d] px-4 py-2">
         <p className="text-body2 whitespace-pre-wrap text-title">{children}</p>
       </div>
     </div>
@@ -28,8 +28,8 @@ export function TheirBubble({ children, avatar = agentAvatar }: { children: Reac
       ) : (
         avatar
       )}
-      <div className="flex max-w-[263px] items-center rounded-t-[16px] rounded-br-[16px] bg-[#4c556e66] px-3 py-2">
-        <div className="w-[239px] text-body2 whitespace-pre-wrap text-title">{children}</div>
+      <div className="flex max-w-[310px] items-center rounded-t-[16px] rounded-br-[16px] bg-[#4c556e66] px-3 py-2">
+        <div className="w-[286px] text-body2 whitespace-pre-wrap text-title">{children}</div>
       </div>
     </div>
   )
@@ -37,7 +37,7 @@ export function TheirBubble({ children, avatar = agentAvatar }: { children: Reac
 
 export function MessageList({ messages, avatar }: { messages: Msg[]; avatar?: string | ReactNode }) {
   const end = useRef<HTMLDivElement>(null)
-  useEffect(() => end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), [messages.length])
+  useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [messages.length])
   return (
     <div className="flex w-full flex-col items-start gap-3">
       {messages.map((m, i) =>

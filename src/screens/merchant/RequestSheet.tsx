@@ -17,7 +17,7 @@ export function RequestSheet({
   onTake,
   onDismiss,
   onExpire,
-  dismissLabel = 'Rechazar',
+  dismissLabel = 'Ocultar',
 }: {
   request: IncomingRequest | null
   onTake: () => void
@@ -82,7 +82,7 @@ export function RequestSheet({
             <button
               type="button"
               onClick={onDismiss}
-              className="flex min-h-12 w-full items-center justify-center rounded-[8px] border-[1.5px] border-[#2c2f3a4d] bg-white/5 px-4 py-2 text-body2 font-medium text-error active:bg-white/10"
+              className="flex min-h-12 w-full items-center justify-center rounded-[8px] border-[1.5px] border-[#2c2f3a4d] bg-white/5 px-4 py-2 text-body2 font-medium text-muted active:bg-white/10"
             >
               {dismissLabel}
             </button>

@@ -39,7 +39,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
     try {
       const saved = sessionStorage.getItem(KEY)
-      return saved ? { ...initial, ...JSON.parse(saved) } : initial
+      const savedData = saved ? (JSON.parse(saved) as Partial<SessionData>) : {}
+      // La URL tiene prioridad sobre el rol guardado: si entras a /comercio eres comerciante siempre.
+      const roleOverride: Partial<SessionData> = location.hash.startsWith('#/comercio')
+        ? { role: 'comerciante', verified: true }
+        : {}
+      return { ...initial, ...savedData, ...roleOverride }
     } catch {
       return initial
     }

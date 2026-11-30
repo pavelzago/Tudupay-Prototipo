@@ -36,6 +36,62 @@ const MOVES = [
   { title: 'Compra en establecimiento', date: '8 sep • 10:24 ', amount: '$ 20.00' },
 ]
 
+const SNOW = [
+  { x: 12,  sz: 2,   d: 2.1, dl: 0.0 },
+  { x: 35,  sz: 1.5, d: 1.7, dl: 0.4 },
+  { x: 58,  sz: 2.5, d: 2.4, dl: 0.8 },
+  { x: 82,  sz: 1,   d: 1.9, dl: 0.2 },
+  { x: 105, sz: 2,   d: 2.2, dl: 1.1 },
+  { x: 128, sz: 1.5, d: 1.6, dl: 0.6 },
+  { x: 152, sz: 3,   d: 2.6, dl: 0.0 },
+  { x: 175, sz: 1.5, d: 2.0, dl: 1.4 },
+  { x: 198, sz: 2,   d: 1.8, dl: 0.9 },
+  { x: 220, sz: 1,   d: 2.3, dl: 0.3 },
+  { x: 244, sz: 2.5, d: 1.9, dl: 1.7 },
+  { x: 268, sz: 1.5, d: 2.1, dl: 0.5 },
+  { x: 290, sz: 2,   d: 1.7, dl: 1.2 },
+  { x: 312, sz: 1,   d: 2.4, dl: 0.1 },
+  { x: 334, sz: 2.5, d: 2.0, dl: 0.8 },
+  { x: 22,  sz: 1,   d: 2.3, dl: 1.5 },
+  { x: 70,  sz: 1.5, d: 1.8, dl: 2.1 },
+  { x: 165, sz: 1,   d: 2.5, dl: 0.7 },
+  { x: 230, sz: 2,   d: 1.6, dl: 1.9 },
+  { x: 300, sz: 1.5, d: 2.2, dl: 1.3 },
+]
+
+function FrozenOverlay() {
+  return (
+    <div
+      className="pointer-events-none absolute inset-0 overflow-clip"
+      style={{ animation: 'frost-in 0.35s ease-out both' }}
+    >
+      {/* tinte gris helado */}
+      <div className="absolute inset-0 bg-[#64748b28]" />
+      {/* nieve acumulada en el fondo */}
+      <div
+        className="absolute right-0 bottom-0 left-0 h-16"
+        style={{
+          background: 'linear-gradient(to top, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.12) 50%, transparent 100%)',
+        }}
+      />
+      {/* copos cayendo */}
+      {SNOW.map((f, i) => (
+        <div
+          key={i}
+          className="absolute rounded-full bg-white/90"
+          style={{
+            left: f.x,
+            top: 0,
+            width: f.sz,
+            height: f.sz,
+            animation: `snow-fall ${f.d}s linear ${f.dl}s infinite`,
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
 /** Cara frontal y trasera de la tarjeta (354 × 173). Tocar la gira. */
 function DebitCard({ frozen }: { frozen: boolean }) {
   const [back, setBack] = useState(false)
@@ -48,7 +104,7 @@ function DebitCard({ frozen }: { frozen: boolean }) {
     >
       <div className={`relative size-full transition-transform duration-500 [transform-style:preserve-3d] ${back ? '[transform:rotateY(180deg)]' : ''}`}>
         {/* Frente */}
-        <div className={`absolute inset-0 overflow-clip drop-shadow-[0_8px_4px_#041225] [backface-visibility:hidden] ${frozen ? 'grayscale-[60%]' : ''}`}>
+        <div className={`absolute inset-0 overflow-clip drop-shadow-[0_8px_4px_#041225] [backface-visibility:hidden] ${frozen ? 'grayscale' : ''}`}>
           <div className="absolute top-0 left-[-12px] h-[173px] w-[366px]">
             <img alt="" data-keep="" className="absolute inset-0 block size-full max-w-none" src={exclude} />
           </div>
@@ -76,10 +132,11 @@ function DebitCard({ frozen }: { frozen: boolean }) {
           >
             <img alt="" className="absolute inset-0 size-full max-w-none object-cover" src={chip} />
           </div>
+          {frozen && <FrozenOverlay />}
           {frozen && <span className="absolute top-3 right-3 rounded-[16px] bg-[#11479280] px-3 py-[2px] text-[12px] leading-4 text-[#b8dbff]">Congelada</span>}
         </div>
         {/* Reverso: saldo */}
-        <div className="absolute inset-0 overflow-clip drop-shadow-[0_8px_4px_#041225] [backface-visibility:hidden] [transform:rotateY(180deg)]">
+        <div className={`absolute inset-0 overflow-clip drop-shadow-[0_8px_4px_#041225] [backface-visibility:hidden] [transform:rotateY(180deg)] ${frozen ? 'grayscale' : ''}`}>
           <div className="absolute top-0 right-[-12px] h-[173px] w-[366px] -scale-x-100">
             <img alt="" data-keep="" className="absolute inset-0 block size-full max-w-none" src={exclude} />
           </div>
@@ -94,6 +151,8 @@ function DebitCard({ frozen }: { frozen: boolean }) {
           <div className="absolute top-[-7px] right-[-12px] flex h-[188px] w-24 items-center justify-center">
             <p className="flex-none rotate-90 text-[48px] leading-[96px] font-thin whitespace-nowrap text-[#bfc7db66]">Tudupay</p>
           </div>
+          {frozen && <FrozenOverlay />}
+          {frozen && <span className="absolute top-3 left-3 rounded-[16px] bg-[#11479280] px-3 py-[2px] text-[12px] leading-4 text-[#b8dbff]">Congelada</span>}
         </div>
       </div>
     </button>
@@ -106,9 +165,10 @@ export default function CardScreen() {
   const [frozen, setFrozen] = useState(false)
   const toast = useStatusToast()
   return (
-    <Screen glow={false}>
-      <div className="flex min-h-[874px] flex-col pb-4">
+    <Screen glow={false} layout="fixed">
+      <div className="flex h-full flex-col">
         {role === 'comerciante' ? <MerchantHeader /> : <HeaderMobile />}
+        <div className="flex-1 overflow-y-auto [scrollbar-width:none]">
         <div className="mx-6 mt-[30px]">
           <DebitCard frozen={frozen} />
         </div>
@@ -146,6 +206,7 @@ export default function CardScreen() {
             ))}
           </div>
         </div>
+        </div>{/* fin scroll */}
         <MenuMobile />
       </div>
       {toast.node}

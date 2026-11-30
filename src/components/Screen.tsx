@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
 import glow from '../assets/brand/glow-bottom.svg'
 
-/** Atom · Background General: degradado + "Brillo de fondo" inferior. */
-export function Screen({ children, glowTop = 843, glow: showGlow = true }: { children: ReactNode; glowTop?: number; glow?: boolean }) {
+/** Atom · Background General: degradado + "Brillo de fondo" inferior.
+ * layout="fixed" → altura exacta del contenedor (header+scroll+menu fijos). */
+export function Screen({ children, glowTop = 843, glow: showGlow = true, layout }: { children: ReactNode; glowTop?: number; glow?: boolean; layout?: 'fixed' }) {
+  const h = layout === 'fixed' ? 'h-full' : 'min-h-full'
   return (
-    <div className="relative min-h-full w-full overflow-hidden bg-gradient-to-b from-bg-up to-bg-down">
+    <div className={`relative ${h} w-full overflow-hidden bg-gradient-to-b from-bg-up to-bg-down`}>
       {showGlow && (<div
         className="pointer-events-none absolute left-0 size-[402px]"
         style={{ top: glowTop }}
@@ -14,7 +16,7 @@ export function Screen({ children, glowTop = 843, glow: showGlow = true }: { chi
           <img alt="" className="block size-full max-w-none" src={glow} />
         </div>
       </div>)}
-      <div className="relative min-h-full">{children}</div>
+      <div className={`relative ${h}`}>{children}</div>
     </div>
   )
 }

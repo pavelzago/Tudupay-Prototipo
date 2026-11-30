@@ -110,8 +110,30 @@ export function OrderMeta({ order }: { order: Order }) {
   )
 }
 
+/** Cuenta regresiva de expiración de orden disponible. */
+function OrderTimer({ seconds }: { seconds: number }) {
+  const [left, setLeft] = useState(seconds)
+  useEffect(() => {
+    const t = setInterval(() => setLeft((l) => Math.max(0, l - 1)), 1000)
+    return () => clearInterval(t)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const mins = Math.floor(left / 60)
+  const secs = left % 60
+  const urgent = left < 120
+  return (
+    <span className={`flex items-center gap-1 text-[12px] leading-4 ${urgent ? 'text-[#ea8689] animate-pulse' : 'text-muted'}`}>
+      <svg viewBox="0 0 16 16" className="size-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+        <circle cx="8" cy="9" r="5.5" />
+        <path d="M8 6.5v2.5l1.5 1" />
+        <path d="M6 2h4M8 2v1.5" />
+      </svg>
+      {left === 0 ? 'Expirada' : `Expira en ${mins}:${String(secs).padStart(2, '0')}`}
+    </span>
+  )
+}
+
 /** Tarjeta de orden (lista Órdenes). footer = nota inferior o deslizador "Tomar solicitud". */
-export function OrderCard({ order, onClick, footer, available }: { order: Order; onClick?: () => void; footer?: ReactNode; available?: boolean }) {
+export function OrderCard({ order, onClick, footer, available, vip, expiresIn }: { order: Order; onClick?: () => void; footer?: ReactNode; available?: boolean; vip?: boolean; expiresIn?: number }) {
   const dispute = order.status === 'disputa'
   const noteCls =
     order.status === 'turno' ? 'bg-[#ffb7003b] text-warning' : order.status === 'perdida' ? 'bg-[#8d35354d] text-danger' : 'bg-[#4c556e66] text-body'
@@ -121,7 +143,7 @@ export function OrderCard({ order, onClick, footer, available }: { order: Order;
       tabIndex={onClick ? 0 : undefined}
       onClick={onClick}
       onKeyDown={(e) => e.key === 'Enter' && onClick?.()}
-      className={`flex w-full flex-col items-start overflow-clip rounded-[8px] py-3 text-left ${dispute ? 'bg-[#8d353533]' : 'bg-[#4c556e33]'} ${onClick ? 'cursor-pointer active:brightness-110' : ''}`}
+      className={`flex w-full flex-col items-start overflow-clip rounded-[8px] py-3 text-left ${dispute ? 'bg-[#8d353533]' : vip ? 'bg-[#9e72cd1a]' : 'bg-[#4c556e33]'} ${onClick ? 'cursor-pointer active:brightness-110' : ''}`}
     >
       <div className="flex w-full flex-col items-center gap-3 px-3">
         <div className="flex w-[330px] items-center justify-between">
@@ -137,11 +159,17 @@ export function OrderCard({ order, onClick, footer, available }: { order: Order;
           </div>
           <div className="flex flex-col items-end justify-center gap-[44px]">
             <StatusTag status={order.status} available={available} />
-            <span className="text-[12px] leading-4 whitespace-nowrap text-[#90e0a5]">{order.commission}</span>
+            <div className="flex flex-col items-end gap-[2px]">
+              {vip && (
+                <span className="text-[10px] leading-3 font-semibold text-[#c89ef0]">★ Alto monto</span>
+              )}
+              <span className="text-[12px] leading-4 whitespace-nowrap text-[#90e0a5]">{order.commission}</span>
+            </div>
           </div>
         </div>
         <Line />
         <OrderMeta order={order} />
+        {expiresIn !== undefined && <OrderTimer seconds={expiresIn} />}
         {footer ??
           (order.note && (
             <span className={`flex w-full items-center justify-center rounded-[8px] px-2 py-[2px] text-center text-[12px] leading-4 whitespace-nowrap ${noteCls}`}>{order.note}</span>

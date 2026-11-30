@@ -1,11 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Screen } from '../../components/Screen'
 import { Button } from '../../components/Button'
 import { Tabs } from '../../components/Tabs'
 import { Icon, MaskIcon } from '../../components/MaskIcon'
 import { useStatusToast } from '../../components/Feedback'
-import { Composer, MyBubble, TheirBubble } from '../../components/Chat'
+import { Composer, MessageList, MyBubble, TheirBubble, type Msg } from '../../components/Chat'
 import { HouseLogo, ResultIcon, SummaryCard } from '../../components/ServiceBits'
 import { BankName, FlowHeader, ReceiptSheets, KindTag, Line, MAS1X2, ReceiptRow, Stars, Stepper, TimelineSection } from '../../components/OrderBits'
 import { bankById } from '../../lib/banks'
@@ -71,7 +72,7 @@ function ConfirmPanel({ o, loading, onRelease, onDispute, card }: { o: Order; lo
   const d = details(o)
   return (
     <div className={`relative flex w-full flex-col gap-4 overflow-clip ${card ? 'rounded-[16px] px-6 py-6' : 'rounded-t-[16px] px-6 pt-6 pb-8 shadow-[0_-4px_4px_#041225]'}`}>
-      <div className="absolute inset-0 bg-[#4c556e33] backdrop-blur-[60px]" />
+      <div className="absolute inset-0 bg-[#0a1628ee] backdrop-blur-[40px]" />
       <div className="relative flex flex-col gap-2">
         <p className="text-[18px] leading-6 font-medium text-title">El comprador indicó que realizó el pago</p>
         <p className="text-body2 text-body">Verifica que el dinero haya llegado a tu cuenta antes de confirmar la recepción.</p>
@@ -146,13 +147,15 @@ function OrderDetailView({ id }: { id: string }) {
   const dispute = () => navigate(`/comercio/ordenes/${o.id}/disputa`)
 
   return (
-    <Screen glow={false}>
-      <div className="flex min-h-[874px] flex-col">
+    <Screen glow={false} layout="fixed">
+      <div className="flex h-full flex-col">
+
+        {/* ── Header fijo ── */}
         <FlowHeader title={KIND_TITLE[o.kind]} subtitle={`Orden P2P - ${o.code}`} onBack={back} />
-        <div className="mx-6 mt-2">
+        <div className="mx-6 mt-2 shrink-0">
           <Stepper labels={steps} done={2} />
         </div>
-        <div className="mx-6 mt-4">
+        <div className="mx-6 mt-4 shrink-0">
           <Tabs
             value={tab}
             onChange={setTab}
@@ -165,125 +168,139 @@ function OrderDetailView({ id }: { id: string }) {
 
         {tab === 'datos' ? (
           <>
-            <div className="mt-4 ml-[25px] w-[353px] pb-6">
-              <TimelineSection first>
-                <div className="flex w-[328px] flex-col gap-4">
-                  <div className="flex flex-col gap-[2px]">
-                    <p className="text-body2 whitespace-nowrap text-body">Orden creada</p>
-                    <p className="text-[28px] leading-10 font-semibold text-title">{d.big}</p>
-                    <p className="text-body2 whitespace-nowrap text-body">{d.sub}</p>
-                  </div>
-                  <Counterpart o={o} />
-                  <Line />
-                  <KV k="Banco" v={<BankName id={o.bank} size={12} className="text-body2 text-title" />} />
-                  {d.rows.map(([k, v]) => (
-                    <KV key={k} k={k} v={v} />
-                  ))}
-                  <KV k="Tu comisión" v={d.com} accent />
-                  <Line />
-                </div>
-              </TimelineSection>
-
-              {rec && stage === 'esperando' && (
-                <TimelineSection last>
-                  <div className="flex w-[328px] flex-col gap-1">
-                    <span className="flex items-center gap-1 text-body2 text-body">
-                      <Icon src={fieldTime} className="size-4" /> Esperando
-                    </span>
-                    <p className="text-body2 text-title">
-                      {o.party} debe enviarte {d.fiat}
-                    </p>
-                    <p className="text-body2 text-body">El comprador aún no sube el comprobante. Los fondos están en reservados durante la transacción</p>
-                  </div>
-                </TimelineSection>
-              )}
-
-              {rec && stage === 'verificar' && (
-                <TimelineSection last>
-                  <div className="flex w-[328px] flex-col items-start gap-2 pb-[250px]">
-                    <span className="flex items-center gap-1 rounded-[8px] bg-[#ffb7003b] px-2 py-[2px] text-[12px] leading-4 text-warning">
-                      <span className="size-1 rounded-full bg-warning" /> Tu turno
-                    </span>
-                    <p className="text-body2 font-medium text-title">Verifica el pago y libera {d.n.toFixed(2)} USD</p>
-                    <p className="text-body2 text-body">El comprador subió el comprobante como enviado. Verifica tu cuenta antes de liberar.</p>
-                    <ReceiptRow
-                      name={`Comprobante_${bankById(o.bank).id}.jpg`}
-                      caption={`Transferido el ${RECEIPT_DATE}`}
-                      action={
-                        <button type="button" onClick={() => toast.show('Comprobante abierto', 'gray')} className="text-body2 text-primary">
-                          Ver
-                        </button>
-                      }
-                    />
-                  </div>
-                </TimelineSection>
-              )}
-
-              {!rec && (
-                <TimelineSection last={stage === 'transferir'}>
+            {/* ── Contenido scrolleable ── */}
+            <div className="flex-1 overflow-y-auto [scrollbar-width:none]">
+              <div className="mt-4 ml-[25px] w-[353px] pb-6">
+                <TimelineSection first>
                   <div className="flex w-[328px] flex-col gap-4">
-                    <p className="text-body2 text-body">Transfiere {d.n.toFixed(2)} USD a la siguiente cuenta y luego sube el comprobante para continuar.</p>
-                    <div className="flex w-full items-center gap-[10px] rounded-[8px] bg-[#b786011a] px-4 py-3">
-                      <Icon src={report} />
-                      <p className="min-w-px flex-1 text-caption text-body">Verifica los datos antes de transferir. Tudupay no se responsabiliza por transferencias a datos incorrectos.</p>
+                    <div className="flex flex-col gap-[2px]">
+                      <p className="text-body2 whitespace-nowrap text-body">Orden creada</p>
+                      <p className="text-[28px] leading-10 font-semibold text-title">{d.big}</p>
+                      <p className="text-body2 whitespace-nowrap text-body">{d.sub}</p>
                     </div>
-                    <div className="flex h-[45px] w-full items-center justify-between rounded-[8px] border border-[#0eb5994d] bg-[#0eb5991a] p-4 text-body2 font-semibold whitespace-nowrap text-title">
-                      <p>Monto a transferir</p>
-                      <p>{d.n.toFixed(2)} USD</p>
-                    </div>
-                    <p className="text-body2 text-body">Datos de la cuenta:</p>
-                    <div className="flex w-full flex-col gap-4 rounded-[8px] border border-[#4c556e] bg-[#4c556e99] px-[17px] py-[13px]">
-                      <KV k="Banco:" v={<BankName id={ACCOUNT.bank} size={20} className="text-body2 text-body" />} />
-                      <div className="flex w-full items-center justify-between text-body2 whitespace-nowrap text-title">
-                        <p className="font-semibold">Tipo</p>
-                        <p>{ACCOUNT.type}</p>
-                      </div>
-                      <div className="flex w-full items-center justify-between text-body2 whitespace-nowrap text-title">
-                        <p className="font-semibold">Titular</p>
-                        <p>{ACCOUNT.holder}</p>
-                      </div>
-                    </div>
-                    <div className="flex w-full items-center justify-between rounded-[8px] bg-[#4c556e3d] px-[17px] py-[13px]">
-                      <p className="text-body2 font-semibold text-title">N.° de cuenta</p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          navigator.clipboard?.writeText(ACCOUNT.number).catch(() => {})
-                          toast.show('Número de cuenta copiado')
-                        }}
-                        className="flex items-center gap-2"
-                      >
-                        <span className="text-body2 text-body">{ACCOUNT.number}</span>
-                        <Icon src={copy} />
-                      </button>
-                    </div>
-                    {stage === 'validando' && <Line />}
+                    <Counterpart o={o} />
+                    <Line />
+                    <KV k="Banco" v={<BankName id={o.bank} size={12} className="text-body2 text-title" />} />
+                    {d.rows.map(([k, v]) => (
+                      <KV key={k} k={k} v={v} />
+                    ))}
+                    <KV k="Tu comisión" v={d.com} accent />
+                    <Line />
                   </div>
                 </TimelineSection>
-              )}
 
-              {!rec && stage === 'validando' && (
-                <>
-                  <TimelineSection>
-                    <div className="w-[328px]">
-                      <ReceiptRow name={`Comprobante_${ACCOUNT.bank}.jpg`} caption={`Transferido el ${RECEIPT_DATE}`} />
-                    </div>
-                  </TimelineSection>
+                {rec && stage === 'esperando' && (
                   <TimelineSection last>
                     <div className="flex w-[328px] flex-col gap-1">
                       <span className="flex items-center gap-1 text-body2 text-body">
                         <Icon src={fieldTime} className="size-4" /> Esperando
                       </span>
-                      <p className="text-body2 text-title">{o.party} debe aprobar el pago</p>
-                      <p className="text-body2 text-body">Pago enviado. Se está validando el {o.kind === 'retiro' ? 'retiro' : 'pago'}</p>
+                      <p className="text-body2 text-title">
+                        {o.party} debe enviarte {d.fiat}
+                      </p>
+                      <p className="text-body2 text-body">El comprador aún no sube el comprobante. Los fondos están en reservados durante la transacción</p>
                     </div>
                   </TimelineSection>
-                </>
-              )}
+                )}
+
+                {rec && stage === 'verificar' && (
+                  <TimelineSection last>
+                    <div className="flex w-[328px] flex-col items-start gap-3">
+                      <span className="flex items-center gap-1 rounded-[8px] bg-[#ffb7003b] px-2 py-[2px] text-[12px] leading-4 text-warning">
+                        <span className="size-1 rounded-full bg-warning" /> Tu turno
+                      </span>
+                      <p className="text-body2 font-medium text-title">Verifica el pago y libera {d.n.toFixed(2)} USD</p>
+                      <p className="text-body2 text-body">El comprador subió el comprobante como enviado. Verifica tu cuenta antes de liberar.</p>
+                      <ReceiptRow
+                        name={`Comprobante_${bankById(o.bank).id}.jpg`}
+                        caption={`Transferido el ${RECEIPT_DATE}`}
+                        action={
+                          <button type="button" onClick={() => toast.show('Comprobante abierto', 'gray')} className="text-body2 text-primary">
+                            Ver
+                          </button>
+                        }
+                      />
+                      {/* Espacio para que el comprobante no quede tapado por el panel */}
+                      <div className="h-[220px]" />
+                    </div>
+                  </TimelineSection>
+                )}
+
+                {!rec && (
+                  <TimelineSection last={stage === 'transferir'}>
+                    <div className="flex w-[328px] flex-col gap-4">
+                      <p className="text-body2 text-body">Transfiere {d.n.toFixed(2)} USD a la siguiente cuenta y luego sube el comprobante para continuar.</p>
+                      <div className="flex w-full items-center gap-[10px] rounded-[8px] bg-[#b786011a] px-4 py-3">
+                        <Icon src={report} />
+                        <p className="min-w-px flex-1 text-caption text-body">Verifica los datos antes de transferir. Tudupay no se responsabiliza por transferencias a datos incorrectos.</p>
+                      </div>
+                      <div className="flex h-[45px] w-full items-center justify-between rounded-[8px] border border-[#0eb5994d] bg-[#0eb5991a] p-4 text-body2 font-semibold whitespace-nowrap text-title">
+                        <p>Monto a transferir</p>
+                        <p>{d.n.toFixed(2)} USD</p>
+                      </div>
+                      <p className="text-body2 text-body">Datos de la cuenta:</p>
+                      <div className="flex w-full flex-col gap-4 rounded-[8px] border border-[#4c556e] bg-[#4c556e99] px-[17px] py-[13px]">
+                        <KV k="Banco:" v={<BankName id={ACCOUNT.bank} size={20} className="text-body2 text-body" />} />
+                        <div className="flex w-full items-center justify-between text-body2 whitespace-nowrap text-title">
+                          <p className="font-semibold">Tipo</p>
+                          <p>{ACCOUNT.type}</p>
+                        </div>
+                        <div className="flex w-full items-center justify-between text-body2 whitespace-nowrap text-title">
+                          <p className="font-semibold">Titular</p>
+                          <p>{ACCOUNT.holder}</p>
+                        </div>
+                      </div>
+                      <div className="flex w-full items-center justify-between rounded-[8px] bg-[#4c556e3d] px-[17px] py-[13px]">
+                        <p className="text-body2 font-semibold text-title">N.° de cuenta</p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard?.writeText(ACCOUNT.number).catch(() => {})
+                            toast.show('Número de cuenta copiado')
+                          }}
+                          className="flex items-center gap-2"
+                        >
+                          <span className="text-body2 text-body">{ACCOUNT.number}</span>
+                          <Icon src={copy} />
+                        </button>
+                      </div>
+                      {stage === 'validando' && <Line />}
+                    </div>
+                  </TimelineSection>
+                )}
+
+                {!rec && stage === 'validando' && (
+                  <>
+                    <TimelineSection>
+                      <div className="w-[328px]">
+                        <ReceiptRow name={`Comprobante_${ACCOUNT.bank}.jpg`} caption={`Transferido el ${RECEIPT_DATE}`} />
+                      </div>
+                    </TimelineSection>
+                    <TimelineSection last>
+                      <div className="flex w-[328px] flex-col gap-1">
+                        <span className="flex items-center gap-1 text-body2 text-body">
+                          <Icon src={fieldTime} className="size-4" /> Esperando
+                        </span>
+                        <p className="text-body2 text-title">{o.party} debe aprobar el pago</p>
+                        <p className="text-body2 text-body">Pago enviado. Se está validando el {o.kind === 'retiro' ? 'retiro' : 'pago'}</p>
+                      </div>
+                    </TimelineSection>
+                  </>
+                )}
+              </div>
             </div>
 
+            {/* ── Panel confirmación via portal (siempre visible al fondo) ── */}
+            {showConfirm && createPortal(
+              <div className="absolute bottom-0 left-0 right-0 z-50 animate-[sheet-up_0.45s_cubic-bezier(0.32,0.72,0,1)_both]">
+                <ConfirmPanel o={o} loading={releasing} onRelease={release} onDispute={dispute} />
+              </div>,
+              document.getElementById('phone-overlay')!,
+            )}
+
+            {/* ── Botones fijos para órdenes donde el comerciante paga ── */}
             {!rec && (
-              <div className="mx-6 mt-auto mb-6 flex flex-col gap-2">
+              <div className="shrink-0 mx-6 mb-6 mt-4 flex flex-col gap-2">
                 {stage === 'transferir' ? (
                   <>
                     <Button className="w-full" onClick={() => setSheet('upload')}>
@@ -300,29 +317,29 @@ function OrderDetailView({ id }: { id: string }) {
                 )}
               </div>
             )}
-            {showConfirm && (
-              <div className="sticky bottom-0 z-10 mt-auto">
-                <ConfirmPanel o={o} loading={releasing} onRelease={release} onDispute={dispute} />
-              </div>
-            )}
           </>
         ) : (
-          <div className="flex flex-1 flex-col px-6 pt-6 pb-6">
-            <div className="flex flex-col items-center gap-2">
-              <p className="w-[300px] text-center text-[12px] leading-4 text-muted">Chat de la orden P2P - {o.code} | Cifrado y moderado por tudupay</p>
-              <span className="rounded-[8px] bg-[#0eb5991a] px-2 py-[2px] text-[12px] leading-4 text-[#2eefcf]">En línea</span>
-            </div>
-            <div className="mt-4 flex flex-col gap-3">
-              {(stage === 'verificar' || stage === 'validando') && (
-                <div className="flex w-full justify-end">
-                  <div className="w-[224px] rounded-t-[16px] rounded-bl-[16px] bg-[#0eb5994d] p-3">
-                    <ReceiptRow name="Comprobante.jpg" caption={`subido el ${RECEIPT_DATE}`} />
+          <>
+            {/* ── Chat: mensajes scrolleables ── */}
+            <div className="flex-1 overflow-y-auto [scrollbar-width:none] px-6 pt-6">
+              <div className="flex flex-col items-center gap-2">
+                <p className="w-[300px] text-center text-[12px] leading-4 text-muted">Chat de la orden P2P - {o.code} | Cifrado y moderado por tudupay</p>
+                <span className="rounded-[8px] bg-[#0eb5991a] px-2 py-[2px] text-[12px] leading-4 text-[#2eefcf]">En línea</span>
+              </div>
+              <div className="mt-4 flex flex-col gap-3 pb-4">
+                {(stage === 'verificar' || stage === 'validando') && (
+                  <div className="flex w-full justify-end">
+                    <div className="w-[224px] rounded-t-[16px] rounded-bl-[16px] bg-[#0eb5994d] p-3">
+                      <ReceiptRow name="Comprobante.jpg" caption={`subido el ${RECEIPT_DATE}`} />
+                    </div>
                   </div>
-                </div>
-              )}
-              {msgs.map((m, i) => (m.from === 'me' ? <MyBubble key={i}>{m.text}</MyBubble> : <TheirBubble key={i}>{m.text}</TheirBubble>))}
+                )}
+                {msgs.map((m, i) => (m.from === 'me' ? <MyBubble key={i}>{m.text}</MyBubble> : <TheirBubble key={i}>{m.text}</TheirBubble>))}
+              </div>
             </div>
-            <div className="sticky bottom-4 mt-auto flex flex-col gap-3 pt-6">
+
+            {/* ── Chat: footer fijo ── */}
+            <div className="shrink-0 border-t border-[#4c556e33] px-6 pb-6 pt-3 flex flex-col gap-3">
               {showConfirm && !releasing && <ConfirmPanel card o={o} loading={releasing} onRelease={release} onDispute={dispute} />}
               {releasing && (
                 <div className="flex items-center gap-3 rounded-[8px] border border-[#0eb5994d] bg-[#071d3c] px-4 py-3">
@@ -339,7 +356,7 @@ function OrderDetailView({ id }: { id: string }) {
               </div>
               <Composer placeholder="Escribe a el comerciante..." onSend={send} />
             </div>
-          </div>
+          </>
         )}
       </div>
 
@@ -383,37 +400,48 @@ function OrderResult({ o, status, onBack }: { o: Order; status: Order['status'];
   const comLabel = ok ? 'Comisión' : status === 'perdida' ? 'Comisión perdida' : 'Comisión no generada'
   const comValue = o.commission.replace(' Com.', '')
   return (
-    <Screen glow={false}>
-      <div className="flex min-h-[874px] flex-col">
-        <FlowHeader title={KIND_TITLE[o.kind]} subtitle={`Orden P2P - ${o.code}`} onBack={onBack} />
-        <div className="mx-6 mt-4 flex flex-col items-center gap-8">
-          <div className="flex w-[300px] flex-col items-center gap-4">
-            <ResultBadge tone={ok ? 'ok' : 'x'} />
-            <div className="flex w-full flex-col items-center gap-2 text-center">
-              <p className="text-body1 font-medium text-title">{copy.title}</p>
-              <p className="text-body2 text-body">{copy.body}</p>
-            </div>
-          </div>
-          <SummaryCard
-            accent
-            amount={`${d.n.toFixed(2)} ${d.unit}`}
-            amountLabel={copy.label}
-            rows={[
-              ['Operación', <KindTag kind={o.kind} label={o.kind === 'recarga' ? 'Recarga' : undefined} />],
-              ['Fecha', '02 sep 2026'],
-              [d.partyLabel, o.party],
-              ['Banco', <BankName id={o.bank} size={12} className="text-body2 text-title" />],
-              [comLabel, <span className={ok ? 'text-[#11e4c1]' : 'text-danger'}>{comValue}</span>],
-            ]}
-          />
-          {ok && (
-            <div className="flex flex-col items-center gap-4">
-              <p className="text-body2 text-body">Califica tu experiencia y ayudanos a mejorar</p>
-              <Stars />
-            </div>
-          )}
+    <Screen glow={false} layout="fixed">
+      <div className="flex h-full flex-col">
+        <div className="shrink-0">
+          <FlowHeader title={KIND_TITLE[o.kind]} subtitle={`Orden P2P - ${o.code}`} onBack={onBack} />
         </div>
-        <div className="mx-6 mt-auto mb-6 pt-8">
+        <div className="flex-1 overflow-y-auto [scrollbar-width:none]">
+          <div className="mx-6 mt-4 flex flex-col items-center gap-8 pb-4">
+            <div className="flex w-[300px] flex-col items-center gap-4">
+              <div className="relative animate-[bounce-in_0.6s_cubic-bezier(0.34,1.56,0.64,1)_0.1s_both]">
+                {ok && (
+                  <div className="absolute inset-0 rounded-full animate-[pulse-ring_1s_ease-out_0.6s_both]" style={{ backgroundColor: '#48cb6b22' }} />
+                )}
+                <ResultBadge tone={ok ? 'ok' : 'x'} />
+              </div>
+              <div className="flex w-full flex-col items-center gap-2 text-center animate-[fade-in_0.4s_ease-out_0.35s_both]">
+                <p className="text-body1 font-medium text-title">{copy.title}</p>
+                <p className="text-body2 text-body">{copy.body}</p>
+              </div>
+            </div>
+            <div className="w-full animate-[slide-up_0.5s_ease-out_0.3s_both]">
+              <SummaryCard
+                accent
+                amount={`${d.n.toFixed(2)} ${d.unit}`}
+                amountLabel={copy.label}
+                rows={[
+                  ['Operación', <KindTag kind={o.kind} label={o.kind === 'recarga' ? 'Recarga' : undefined} />],
+                  ['Fecha', '02 sep 2026'],
+                  [d.partyLabel, o.party],
+                  ['Banco', <BankName id={o.bank} size={12} className="text-body2 text-title" />],
+                  [comLabel, <span className={ok ? 'text-[#11e4c1]' : 'text-danger'}>{comValue}</span>],
+                ]}
+              />
+            </div>
+            {ok && (
+              <div className="flex flex-col items-center gap-4 animate-[fade-in_0.4s_ease-out_0.55s_both]">
+                <p className="text-body2 text-body">Califica tu experiencia y ayudanos a mejorar</p>
+                <Stars />
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="shrink-0 mx-6 mb-6 mt-4 animate-[slide-up_0.4s_ease-out_0.65s_both]">
           <Button className="w-full" onClick={() => navigate('/comercio')}>
             Volver al inicio
           </Button>
@@ -485,7 +513,7 @@ export function DisputeChat() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
   const o = orderById(id)
-  const [msgs, setMsgs] = useState<{ from: 'me' | 'them'; text: ReactNode }[]>(() => [
+  const [msgs, setMsgs] = useState<Msg[]>(() => [
     {
       from: 'them',
       text: `Hola, Mario. El usuario ${o?.party ?? ''} abrió una disputa relacionada con la orden P2P - ${o?.code ?? ''}\n\nNos informa que recibió 240,00 USD de los 250,00 USD acordados. Estamos revisando lo ocurrido.`,
@@ -509,33 +537,46 @@ export function DisputeChat() {
       text: 'Gracias, Mario. Recibimos el comprobante y lo revisaremos junto con la información proporcionada por el usuario.\n\nPor favor, no realices otra transferencia hasta que te confirmemos el resultado de la revisión.',
     },
   ])
+
   if (!o) return null
+
   return (
-    <Screen glow={false}>
-      <div className="flex min-h-[874px] flex-col">
+    <Screen glow={false} layout="fixed">
+      <div className="flex h-full flex-col">
+
+        {/* Header fijo */}
         <FlowHeader title={KIND_TITLE[o.kind]} subtitle={`Orden P2P - ${o.code}`} onBack={() => navigate(`/comercio/ordenes/${o.id}/disputa`)} />
+
+        {/* Info card fija */}
         <div className="mx-6 mt-4 flex flex-col gap-4 rounded-[16px] bg-[#3d42512b] px-6 py-4 backdrop-blur-[25px]">
           <KV k="Motivo" v={<span className="text-[12px] leading-4 text-[#e05256]">Monto recibido incorrecto</span>} />
           <KV k="Contraparte" v={o.party} />
           <KV k="Banco" v={<BankName id={o.bank} size={16} className="text-body2 text-title" />} />
         </div>
-        <div className="mt-4 flex flex-col items-center gap-2">
+
+        {/* Label del chat fijo */}
+        <div className="mt-4 flex flex-col items-center gap-1">
           <p className="text-[12px] leading-4 text-muted">Chat de disputa orden P2P - {o.code}</p>
           <span className="rounded-[8px] bg-[#0eb5991a] px-2 py-[2px] text-[12px] leading-4 text-[#2eefcf]">Tudupay en línea</span>
         </div>
-        <div className="mx-6 mt-4 flex flex-col gap-3">
-          {msgs.map((m, i) => (m.from === 'me' ? <MyBubble key={i}>{m.text}</MyBubble> : <TheirBubble key={i}>{m.text}</TheirBubble>))}
+
+        {/* Mensajes scrolleables */}
+        <div className="flex-1 overflow-y-auto [scrollbar-width:none] px-3 pt-4 pb-2">
+          <MessageList messages={msgs} />
         </div>
-        <div className="sticky bottom-0 mx-6 mt-auto flex flex-col items-start gap-2 pt-6 pb-6">
+
+        {/* Composer fijo al fondo */}
+        <div className="mx-3 flex flex-col items-start gap-2 pb-6 pt-3 border-t border-[#4c556e33]">
           <span className="rounded-[8px] bg-[#ffb7003b] px-2 py-[2px] text-[12px] leading-4 text-warning">Disputa en revisión</span>
           <Composer
-            placeholder="Escribe a el comerciante..."
+            placeholder="Escribe a Tudupay..."
             onSend={(t) => {
               setMsgs((m) => [...m, { from: 'me', text: t }])
               setTimeout(() => setMsgs((m) => [...m, { from: 'them', text: 'Gracias, lo añadimos a la revisión.' }]), 1500)
             }}
           />
         </div>
+
       </div>
     </Screen>
   )

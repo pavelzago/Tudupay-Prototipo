@@ -38,7 +38,7 @@ export function MenuMobile() {
         { to: '/tarjeta', label: 'Tarjeta', icon: <MaskIcon src={card} /> },
       ]
   return (
-    <div className="pointer-events-none sticky bottom-4 z-20 mt-auto flex justify-center">
+    <div className="pointer-events-none z-20 flex justify-center pb-4">
       <nav className="pointer-events-auto relative h-[72px] w-[386px] overflow-clip rounded-full drop-shadow-[0_4px_2px_#041225]">
         <div className="absolute inset-0 bg-[#4c556e33] backdrop-blur-[75px]" />
         <div className={`absolute top-1/2 left-[calc(50%-0.5px)] flex h-14 w-[369px] -translate-x-1/2 -translate-y-1/2 items-center ${merchant ? 'gap-1' : 'gap-2'}`}>
@@ -56,7 +56,7 @@ export function MenuMobile() {
               {it.icon}
               <span className="text-center text-[12px] leading-4 whitespace-nowrap">{it.label}</span>
               {'badge' in it && it.badge ? (
-                <span className="absolute top-[3px] left-[48.75px] flex size-[15px] items-center justify-center rounded-full bg-[#0eb5991a] text-center text-caption font-semibold text-primary shadow-[0_2px_4px_#041225]">
+                <span className="absolute top-[3px] left-[48.75px] flex size-[15px] items-center justify-center rounded-full bg-primary text-center text-caption font-semibold text-[#09090c] shadow-[0_2px_4px_#041225]">
                   {it.badge}
                 </span>
               ) : null}

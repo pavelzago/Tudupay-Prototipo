@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useSession } from '../../lib/session'
 import { Screen } from '../../components/Screen'
 import { Logo } from '../../components/Logo'
 import { Input } from '../../components/Input'
@@ -19,6 +20,7 @@ import errorIcon from '../../assets/icons/error-outline.svg'
  */
 export default function Login() {
   const navigate = useNavigate()
+  const { setSession } = useSession()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [emailTouched, setEmailTouched] = useState(false)
@@ -34,6 +36,7 @@ export default function Login() {
       setAuthError(true)
       return
     }
+    setSession({ role: 'usuario', verified: false })
     navigate('/home')
   }
 
@@ -101,10 +104,10 @@ export default function Login() {
               <div className="flex w-full flex-col items-start gap-4">
                 <Divider text="O iniciar sesión con" />
                 <div className="flex w-full items-start gap-2">
-                  <Button level="outline" icon={google} className="min-w-px flex-1" onClick={() => navigate('/home')}>
+                  <Button level="outline" icon={google} className="min-w-px flex-1" onClick={() => { setSession({ role: 'usuario', verified: false }); navigate('/home') }}>
                     Google
                   </Button>
-                  <Button level="outline" icon={facebook} className="min-w-px flex-1" onClick={() => navigate('/home')}>
+                  <Button level="outline" icon={facebook} className="min-w-px flex-1" onClick={() => { setSession({ role: 'usuario', verified: false }); navigate('/home') }}>
                     Facebook
                   </Button>
                 </div>
@@ -112,11 +115,23 @@ export default function Login() {
             </div>
           </div>
 
-          <div className="flex items-center">
-            <p className="text-body2 whitespace-nowrap text-body">¿No tienes una cuenta ?</p>
-            <Button level="tertiary" className="w-[98px]" onClick={() => navigate('/registro')}>
-              Registrarse
-            </Button>
+          <div className="flex w-full flex-col items-center gap-3">
+            <div className="flex items-center">
+              <p className="text-body2 whitespace-nowrap text-body">¿No tienes una cuenta ?</p>
+              <Button level="tertiary" className="w-[98px]" onClick={() => navigate('/registro')}>
+                Registrarse
+              </Button>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSession({ role: 'comerciante', verified: true })
+                navigate('/comercio')
+              }}
+              className="text-[12px] leading-4 text-muted underline underline-offset-2 active:opacity-70"
+            >
+              Acceder como comerciante (demo)
+            </button>
           </div>
         </form>
       </div>
