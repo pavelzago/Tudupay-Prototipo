@@ -224,7 +224,6 @@ const doneIds = new Set<string>(LESSONS_DATA.filter((l) => l.done).map((l) => l.
 export function LearnHub() {
   const navigate = useNavigate()
   const [filter, setFilter] = useState<Filter>('todos')
-  const [, forceUpdate] = useState(0)
 
   const totalDone = doneIds.size
   const featured = LESSONS_DATA.find((l) => !doneIds.has(l.id)) ?? LESSONS_DATA[0]
