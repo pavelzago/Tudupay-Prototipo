@@ -163,10 +163,20 @@ export function WalletPicker({ value, onChange, title = '¿Con qué saldo quiere
 }
 
 /** Tarjeta de resumen grande (monto 40px + filas). */
-export function SummaryCard({ amount, amountLabel, rows, accent = true }: { amount: string; amountLabel: string; rows: [string, ReactNode][]; accent?: boolean }) {
+export function SummaryCard({ amount, amountLabel, rows, accent = true, animated = false }: { amount: string; amountLabel: string; rows: [string, ReactNode][]; accent?: boolean; animated?: boolean }) {
   return (
-    <div className="flex w-full items-start justify-center rounded-[32px] bg-[#3d42512b] px-6 py-8 backdrop-blur-[25px]">
-      <div className="flex min-w-px flex-1 flex-col items-center gap-4">
+    <div className={`relative flex w-full items-start justify-center rounded-[32px] bg-[#3d42512b] px-6 py-8 backdrop-blur-[25px] ${animated ? 'overflow-clip' : ''}`}>
+      {animated && (
+        <>
+          <div className="pointer-events-none absolute -top-8 -right-6 size-36 rounded-full bg-[#0eb599] opacity-[0.22] blur-[36px]"
+            style={{ animation: 'orb-drift 8s ease-in-out infinite' }} />
+          <div className="pointer-events-none absolute -bottom-8 left-8 size-28 rounded-full bg-[#2eefcf] opacity-[0.18] blur-[28px]"
+            style={{ animation: 'orb-drift 6s ease-in-out 1.5s infinite reverse' }} />
+          <div className="pointer-events-none absolute top-1/2 left-1/2 size-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#0eb599] opacity-[0.10] blur-[22px]"
+            style={{ animation: 'orb-drift 10s ease-in-out 3s infinite' }} />
+        </>
+      )}
+      <div className="relative flex min-w-px flex-1 flex-col items-center gap-4">
         <div className="flex w-full flex-col items-center gap-1">
           <p className={`w-full text-center text-[40px] leading-[56px] font-medium ${accent ? 'text-primary' : 'text-title'}`}>{amount}</p>
           <p className="text-body2 whitespace-nowrap text-body">{amountLabel}</p>

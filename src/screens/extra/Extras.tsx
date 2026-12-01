@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Screen'
 import { ScreenHeader } from '../../components/ScreenHeader'
 import { Tabs } from '../../components/Tabs'
-import { Icon } from '../../components/MaskIcon'
+import { Icon, MaskIcon } from '../../components/MaskIcon'
 import { SubtleDivider } from '../../components/ActivityItem'
 import { useStatusToast } from '../../components/Feedback'
 import { useSession } from '../../lib/session'
@@ -135,22 +135,41 @@ export function Points() {
         <div className="shrink-0 px-6 pt-8">
           <ScreenHeader title="Puntos" onBack={() => navigate('/home')} />
 
-          {/* Tarjeta de puntos */}
-          <div className="mt-6 flex items-center overflow-clip rounded-[8px] bg-[rgba(212,253,252,0.2)] px-4 py-6 animate-[slide-up_0.4s_ease-out_both]">
-            <div className="flex flex-col gap-1">
-              <div className="flex items-center gap-1">
-                <img src={diamond} alt="" className="size-3" style={{ filter: 'brightness(0) invert(1) sepia(1) saturate(2) hue-rotate(140deg)' }} />
-                <p className="text-body2 text-logo">Tus puntos</p>
+          {/* Tarjeta de puntos — glassmorphism */}
+          <div className="relative mt-6 overflow-clip rounded-[16px] border border-[rgba(14,181,153,0.22)] bg-[rgba(14,181,153,0.07)] px-4 py-5 backdrop-blur-sm animate-[slide-up_0.4s_ease-out_both]">
+            {/* Orbe principal — derecha */}
+            <div className="pointer-events-none absolute -top-6 -right-4 size-28 rounded-full bg-[#0eb599] opacity-[0.35] blur-[32px]"
+              style={{ animation: 'orb-drift 7s ease-in-out infinite' }} />
+            {/* Orbe secundario — izquierda abajo */}
+            <div className="pointer-events-none absolute -bottom-4 left-8 size-24 rounded-full bg-[#2eefcf] opacity-[0.28] blur-[24px]"
+              style={{ animation: 'orb-drift 5s ease-in-out 1s infinite reverse' }} />
+            {/* Orbe terciario — centro */}
+            <div className="pointer-events-none absolute top-1/2 left-1/2 size-20 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#0eb599] opacity-[0.14] blur-[20px]"
+              style={{ animation: 'orb-drift 9s ease-in-out 2.5s infinite' }} />
+            <div className="relative flex items-center gap-4">
+              {/* Icono diamante con glow */}
+              <span className="relative flex size-14 shrink-0 items-center justify-center rounded-full bg-[rgba(14,181,153,0.18)]"
+                style={{ boxShadow: '0 0 24px rgba(14,181,153,0.4)' }}>
+                <MaskIcon src={diamond} className="size-7" color="#d4fdfc" />
+              </span>
+              {/* Puntos + progreso */}
+              <div className="flex min-w-px flex-1 flex-col gap-1">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.9px] text-primary">Mis puntos</p>
+                <div className="flex items-end gap-1">
+                  <p key={points} className="text-[33px] leading-[40px] font-bold tracking-tight text-title tabular-nums animate-[count-enter_0.3s_ease-out_both]">
+                    {points.toLocaleString('es-CO')}
+                  </p>
+                  <p className="mb-[4px] text-[16px] font-semibold text-primary">pts</p>
+                </div>
+                <div className="flex flex-col gap-[4px]">
+                  <div className="h-[3px] w-full overflow-clip rounded-full bg-[rgba(14,181,153,0.15)]">
+                    <div className="h-full rounded-full bg-gradient-to-r from-[#0eb599] to-[#2eefcf]" style={{ width: `${Math.min((points / 2760) * 100, 100)}%` }} />
+                  </div>
+                  <p className="text-[10px] leading-3 text-muted">
+                    ≈ ${((points / 1000) * 1.37).toFixed(2)} en saldo · +293 pts este mes
+                  </p>
+                </div>
               </div>
-              <div className="flex items-end gap-[2px]">
-                <p key={points} className="text-[33px] leading-[48px] font-semibold text-logo tabular-nums animate-[count-enter_0.3s_ease-out_both]">
-                  {points.toLocaleString('es-CO')}
-                </p>
-                <p className="mb-[6px] text-body2 text-logo">pts</p>
-              </div>
-              <p className="text-[12px] leading-4 text-logo/70">
-                ≈ ${((points / 1000) * 1.37).toFixed(2)} en saldo · +293 pts este mes
-              </p>
             </div>
           </div>
 

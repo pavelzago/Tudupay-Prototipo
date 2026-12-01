@@ -212,7 +212,7 @@ export default function Orders() {
             <div className="mx-6 mt-4 mb-6 flex flex-col gap-4">
               {!online ? (
                 /* Estado pausado */
-                <div className="flex flex-col items-center gap-6 py-10 animate-[fade-in_0.4s_ease-out_both]">
+                <div className="flex min-h-[58vh] flex-col items-center justify-center gap-6 animate-[fade-in_0.4s_ease-out_both]">
                   {/* Ícono pausado */}
                   <div className="relative flex size-20 items-center justify-center rounded-full bg-[#4c556e1a]">
                     <div className="absolute inset-0 rounded-full border-2 border-[#4c556e33]" />

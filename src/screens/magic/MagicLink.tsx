@@ -4,7 +4,7 @@ import { Screen } from '../../components/Screen'
 import { Button } from '../../components/Button'
 import { BottomSheet } from '../../components/BottomSheet'
 import { Tabs } from '../../components/Tabs'
-import { Icon } from '../../components/MaskIcon'
+import { Icon, MaskIcon } from '../../components/MaskIcon'
 import { BigLoader, RadioM, useStatusToast } from '../../components/Feedback'
 import { Composer, MyBubble, TheirBubble } from '../../components/Chat'
 import { BankLogo } from '../../components/BankBits'
@@ -21,6 +21,7 @@ import report from '../../assets/icons/report.svg'
 import copy from '../../assets/icons/copy.svg'
 import loader from '../../assets/icons/loader-light.svg'
 import addSmall from '../../assets/icons/add-small.svg'
+import diamond from '../../assets/icons/diamond.svg'
 
 type Kind = 'recarga' | 'retiro'
 type Step = 'splash' | 'select' | 'search' | 'pay' | 'done'
@@ -85,6 +86,38 @@ function ExitDialog({ open, title, onCancel, onExit }: { open: boolean; title: s
  * Demo de errores: ?error=valor|proceso|bancos|cuentas|orden|comerciantes.
  * Recarga: Produbanco = sin comerciantes; Guayaquil = la búsqueda tarda un poco más.
  */
+const REWARD_SPARKS = [
+  // círculos y confeti — caen de arriba hacia abajo
+  { top: '-2%', left: '4%',  w: '5px', h: '5px',  color: '#fec320', dur: 2.0, delay: 0.0, round: true  },
+  { top: '0%',  left: '12%', w: '3px', h: '7px',  color: '#2eefcf', dur: 2.3, delay: 0.4, round: false },
+  { top: '-4%', left: '21%', w: '4px', h: '4px',  color: '#fec320', dur: 1.9, delay: 0.9, round: true  },
+  { top: '1%',  left: '30%', w: '6px', h: '3px',  color: '#ffffff', dur: 2.5, delay: 0.2, round: false },
+  { top: '-3%', left: '40%', w: '4px', h: '4px',  color: '#fec320', dur: 2.1, delay: 0.7, round: true  },
+  { top: '0%',  left: '50%', w: '3px', h: '8px',  color: '#0eb599', dur: 2.4, delay: 0.1, round: false },
+  { top: '-2%', left: '59%', w: '5px', h: '5px',  color: '#fec320', dur: 2.0, delay: 1.1, round: true  },
+  { top: '1%',  left: '68%', w: '7px', h: '3px',  color: '#2eefcf', dur: 2.2, delay: 0.5, round: false },
+  { top: '-4%', left: '78%', w: '4px', h: '4px',  color: '#fec320', dur: 1.8, delay: 0.3, round: true  },
+  { top: '0%',  left: '87%', w: '3px', h: '6px',  color: '#d4fdfc', dur: 2.3, delay: 0.8, round: false },
+  { top: '-1%', left: '95%', w: '5px', h: '5px',  color: '#fec320', dur: 2.1, delay: 0.6, round: true  },
+  { top: '-3%', left: '7%',  w: '3px', h: '3px',  color: '#ffffff', dur: 2.6, delay: 1.3, round: true  },
+  { top: '2%',  left: '17%', w: '5px', h: '3px',  color: '#fec320', dur: 2.0, delay: 0.0, round: false },
+  { top: '-2%', left: '26%', w: '4px', h: '7px',  color: '#2eefcf', dur: 2.4, delay: 0.6, round: false },
+  { top: '0%',  left: '35%', w: '5px', h: '5px',  color: '#fec320', dur: 1.9, delay: 1.0, round: true  },
+  { top: '-4%', left: '45%', w: '3px', h: '3px',  color: '#0eb599', dur: 2.2, delay: 0.3, round: true  },
+  { top: '1%',  left: '54%', w: '6px', h: '3px',  color: '#fec320', dur: 2.5, delay: 0.9, round: false },
+  { top: '-1%', left: '63%', w: '4px', h: '4px',  color: '#d4fdfc', dur: 2.0, delay: 0.2, round: true  },
+  { top: '-3%', left: '73%', w: '3px', h: '7px',  color: '#fec320', dur: 2.3, delay: 1.2, round: false },
+  { top: '0%',  left: '82%', w: '5px', h: '5px',  color: '#2eefcf', dur: 2.1, delay: 0.5, round: true  },
+  { top: '-2%', left: '91%', w: '4px', h: '3px',  color: '#fec320', dur: 2.4, delay: 0.7, round: false },
+  { top: '-4%', left: '33%', w: '3px', h: '3px',  color: '#ffffff', dur: 2.6, delay: 1.4, round: true  },
+  { top: '1%',  left: '47%', w: '5px', h: '5px',  color: '#fec320', dur: 1.8, delay: 0.4, round: true  },
+  { top: '-1%', left: '57%', w: '4px', h: '8px',  color: '#0eb599', dur: 2.3, delay: 1.0, round: false },
+  { top: '0%',  left: '76%', w: '6px', h: '4px',  color: '#fec320', dur: 2.0, delay: 0.1, round: false },
+  { top: '-3%', left: '14%', w: '4px', h: '4px',  color: '#2eefcf', dur: 2.2, delay: 0.8, round: true  },
+  { top: '2%',  left: '23%', w: '3px', h: '5px',  color: '#fec320', dur: 2.5, delay: 1.5, round: false },
+  { top: '-2%', left: '85%', w: '5px', h: '5px',  color: '#fec320', dur: 1.9, delay: 0.3, round: true  },
+]
+
 export default function MagicLink({ kind }: { kind: Kind }) {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
@@ -107,6 +140,8 @@ export default function MagicLink({ kind }: { kind: Kind }) {
   const [sheet, setSheet] = useState<'upload' | 'preview' | null>(null)
   const [dialog, setDialog] = useState<'salir' | 'cancelar' | null>(null)
   const [msgs, setMsgs] = useState<{ from: 'me' | 'them'; text: ReactNode }[]>([])
+  const [showReward, setShowReward] = useState(false)
+  const [rewardDismissed, setRewardDismissed] = useState(false)
   const toast = useStatusToast()
 
   const acc = accounts.find((a) => a.id === account)
@@ -145,6 +180,9 @@ export default function MagicLink({ kind }: { kind: Kind }) {
       return () => clearTimeout(t)
     }
   }, [step, pay]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (step === 'done' && rec) { setShowReward(true); setRewardDismissed(false) }
+  }, [step]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function startOrder() {
     setLoading(true)
@@ -294,6 +332,23 @@ export default function MagicLink({ kind }: { kind: Kind }) {
               <HouseLogo house={MAS1X2} size={30} />
             </span>
           </div>
+          {rec && (
+            <div className="mx-6 mt-7 animate-[fade-in_0.5s_ease-out_both]">
+              <div className="relative overflow-hidden rounded-[12px] border border-[#0eb5994d] bg-[#0eb5991a] px-4 py-[10px]">
+                {/* Diamante decorativo — desborda por la derecha */}
+                <span className="pointer-events-none absolute -right-4 top-1/2 h-20 w-20 -translate-y-1/2 select-none" style={{ opacity: 0.2 }}>
+                  <MaskIcon src={diamond} className="h-20 w-20" color="#0eb599" />
+                </span>
+                <div className="flex items-center gap-2 pr-10">
+                  <MaskIcon src={diamond} className="size-4 shrink-0" color="#0eb599" />
+                  <div className="flex flex-col gap-[1px]">
+                    <p className="text-[12px] font-semibold leading-4 text-primary">Ganarás 24 pts por recargar</p>
+                    <p className="text-[10px] leading-3 text-muted">Canjeables por saldo en Tudupay</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
           <div className="mx-6 mt-6 flex flex-col gap-2">
             <p className="text-[18px] leading-6 font-medium text-title">{rec ? '¿A qué banco quieres transferir?' : '¿Dónde quieres recibir tu dinero?'}</p>
             <p className="text-body2 text-body">{rec ? 'Selecciona el banco al que prefieres realizar la transferencia.' : 'Selecciona una cuenta o agrega una nueva para recibir tu dinero.'}</p>
@@ -460,9 +515,9 @@ export default function MagicLink({ kind }: { kind: Kind }) {
           </div>
           <BigLoader className="mx-auto mt-10" />
           <div className="mx-6 mt-10 flex flex-col gap-2">
-            {(slow ? lines.slice(0, 1) : lines).map((s, i) => (
-              <div key={s} className={`rounded-[8px] px-4 py-3 transition-colors ${i < found ? 'bg-[#0eb5991a]' : 'bg-[#4c556e3d]'}`}>
-                <p className={`text-body2 ${i < found ? 'text-primary' : 'text-body'}`}>{s}</p>
+            {(slow ? lines.slice(0, Math.min(found, 1)) : lines.slice(0, found)).map((s) => (
+              <div key={s} className="rounded-[8px] px-4 py-3 bg-[#0eb5991a] animate-[slide-up_0.35s_ease-out_both]">
+                <p className="text-body2 text-primary">{s}</p>
               </div>
             ))}
           </div>
@@ -484,7 +539,7 @@ export default function MagicLink({ kind }: { kind: Kind }) {
   if (step === 'done') {
     return (
       <Screen glow={false}>
-        <div className="flex min-h-[874px] flex-col">
+        <div className="relative flex min-h-[874px] flex-col">
           {header(backToShop)}
           <div className="mx-6 mt-6 flex flex-col items-center gap-8">
             <div className="flex w-[300px] flex-col items-center gap-4">
@@ -494,22 +549,60 @@ export default function MagicLink({ kind }: { kind: Kind }) {
                 <p className="text-body2 text-body">{rec ? 'Tu saldo ya esta disponible en Mas1x2' : 'El dinero fue enviado correctamente a tu cuenta bancaria.'}</p>
               </div>
             </div>
-            <SummaryCard
-              accent
-              amount={`${AMOUNT.toFixed(2)} USD`}
-              amountLabel={rec ? 'Saldo' : 'Monto recibido'}
-              rows={[
-                ['Orden', `# ${ORDER}`],
-                ['Comerciante', MERCHANT.name],
-                ['Fecha', today()],
-              ]}
-            />
+            <div className="relative w-full">
+              {rec && (
+                <span
+                  className="pointer-events-none absolute top-10 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-3 py-1 text-[13px] font-bold text-[#09090c]"
+                  style={{ animation: 'float-up 1.5s ease-out 0.4s both', boxShadow: '0 0 14px rgba(14,181,153,0.6)' }}
+                >
+                  +24 pts
+                </span>
+              )}
+              <SummaryCard
+                accent
+                animated
+                amount={`${AMOUNT.toFixed(2)} USD`}
+                amountLabel={rec ? 'Saldo' : 'Monto recibido'}
+                rows={[
+                  ['Orden', `# ${ORDER}`],
+                  ['Comerciante', MERCHANT.name],
+                  ['Fecha', today()],
+                ]}
+              />
+            </div>
             <div className="flex flex-col items-center gap-4">
               <p className="text-body2 text-body">Califica tu experiencia y ayudanos a mejorar</p>
               <Stars />
             </div>
           </div>
-          <div className="mx-6 mt-auto mb-6 flex flex-col gap-3 pt-6">
+          {rec && rewardDismissed && (
+            <div className="relative mx-6 mt-auto animate-[slide-up_0.35s_ease-out_both]">
+              {/* Copa que sobresale por arriba-derecha */}
+              <svg viewBox="0 0 48 56" className="pointer-events-none absolute -top-6 right-4 h-[58px] w-12" fill="#0eb599"
+                style={{ opacity: 0.2, filter: 'blur(0.6px)' }}>
+                <path d="M10 4h28v20c0 7.732-6.268 14-14 14S10 31.732 10 24V4z" />
+                <path d="M10 8H4c0 3.314 2.686 6 6 6z" />
+                <path d="M38 8h6c0 3.314-2.686 6-6 6z" />
+                <rect x="21" y="38" width="6" height="10" rx="1" />
+                <rect x="15" y="48" width="18" height="4" rx="2" />
+              </svg>
+              <div className="relative overflow-hidden rounded-[12px] border border-[rgba(14,181,153,0.22)] bg-[rgba(14,181,153,0.07)] px-4 py-[10px]">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <MaskIcon src={diamond} className="size-4 shrink-0" color="#0eb599" />
+                    <div className="flex flex-col gap-[1px]">
+                      <p className="text-[12px] font-semibold leading-4 text-primary">Ganaste 24 pts</p>
+                      <p className="text-[10px] leading-3 text-muted">en esta recarga</p>
+                    </div>
+                  </div>
+                  <button type="button" onClick={() => navigate('/puntos')} className="shrink-0 rounded-[6px] bg-primary px-3 py-[5px] text-[11px] font-semibold text-[#09090c] active:opacity-80">
+                    Redimir
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+          <div className={`mx-6 mb-6 flex flex-col gap-3 pt-3 ${rec && rewardDismissed ? '' : 'mt-auto'}`}>
             <Button className="w-full" onClick={backToShop}>
               Volver a Mas1×2
             </Button>
@@ -524,6 +617,76 @@ export default function MagicLink({ kind }: { kind: Kind }) {
               Volver al chat
             </Button>
           </div>
+
+          {/* ── Banner de recompensa ────────────────────────────────────── */}
+          {rec && showReward && (
+            <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#000e3547] backdrop-blur-[3px] animate-[fade-in_0.35s_ease-out_both]">
+              <div className="relative mx-6 w-full overflow-clip rounded-[20px] border border-[rgba(14,181,153,0.28)] bg-[#06152b] animate-[slide-up_0.45s_ease-out_0.1s_both]">
+                {/* Confeti cayendo de arriba a abajo */}
+                {REWARD_SPARKS.map((s, i) => (
+                  <span
+                    key={i}
+                    className={`pointer-events-none absolute ${s.round ? 'rounded-full' : 'rounded-[1px]'}`}
+                    style={{
+                      top: s.top,
+                      left: s.left,
+                      width: s.w,
+                      height: s.h,
+                      background: s.color,
+                      animation: `particle-fall ${s.dur}s ease-in ${s.delay}s infinite`,
+                    }}
+                  />
+                ))}
+                {/* Orbes de fondo */}
+                <div className="pointer-events-none absolute -top-10 -right-8 size-40 rounded-full bg-[#0eb599] opacity-[0.12] blur-[40px]"
+                  style={{ animation: 'orb-drift 7s ease-in-out infinite' }} />
+                <div className="pointer-events-none absolute -bottom-8 left-6 size-32 rounded-full bg-[#2eefcf] opacity-[0.10] blur-[32px]"
+                  style={{ animation: 'orb-drift 5s ease-in-out 1.5s infinite reverse' }} />
+
+                <div className="relative flex flex-col items-center gap-5 px-8 py-10 text-center">
+                  {/* Icono con glow pulsante */}
+                  <span
+                    className="flex size-20 items-center justify-center rounded-full bg-[rgba(14,181,153,0.12)]"
+                    style={{ boxShadow: '0 0 32px rgba(14,181,153,0.28)', animation: 'glow-pulse 2.5s ease-in-out infinite' }}
+                  >
+                    <MaskIcon src={diamond} className="size-10" color="#d4fdfc" />
+                  </span>
+
+                  {/* Badge de puntos con bounce */}
+                  <span
+                    className="flex items-center gap-1 rounded-full bg-primary px-5 py-[6px]"
+                    style={{ animation: 'bounce-in 0.5s ease-out 0.3s both' }}
+                  >
+                    <p className="text-[20px] font-bold leading-6 text-[#09090c]">+24 pts</p>
+                  </span>
+
+                  <div className="flex flex-col gap-2">
+                    <p className="text-[22px] font-bold leading-[28px] text-title">¡Ganaste puntos<br />por recargar!</p>
+                    <p className="text-body2 text-body">Sigue recargando con Tudupay para ganar más puntos y desbloquear recompensas exclusivas.</p>
+                  </div>
+
+                  {/* Barra de progreso */}
+                  <div className="flex w-full flex-col gap-[6px]">
+                    <div className="h-[3px] w-full overflow-clip rounded-full bg-[rgba(14,181,153,0.15)]">
+                      <div className="h-full w-[91%] rounded-full bg-gradient-to-r from-[#0eb599] to-[#2eefcf]" />
+                    </div>
+                    <p className="text-[11px] leading-3 text-muted">2.524 pts · canjeables por saldo</p>
+                  </div>
+
+                  <Button className="w-full" onClick={() => navigate('/puntos')}>
+                    Ver mis puntos
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => { setShowReward(false); setRewardDismissed(true) }}
+                    className="text-body2 font-medium text-muted active:opacity-70"
+                  >
+                    Ahora no
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </Screen>
     )
@@ -650,6 +813,10 @@ export default function MagicLink({ kind }: { kind: Kind }) {
               <div className="mx-6 mt-auto mb-6 flex flex-col gap-2">
                 {pay === 'transfer' ? (
                   <>
+                    <div className="flex items-center justify-center gap-[5px] py-1">
+                      <MaskIcon src={diamond} className="size-3 shrink-0" color="#0eb599" />
+                      <p className="text-[11px] leading-4 text-muted">Al completarse ganarás <span className="font-medium text-primary">+24 pts</span></p>
+                    </div>
                     <Button className="w-full" onClick={() => setSheet('upload')}>
                       Ya transferí, subir comprobante
                     </Button>

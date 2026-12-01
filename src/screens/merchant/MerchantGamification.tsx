@@ -8,6 +8,8 @@ import { Button } from '../../components/Button'
 import { SubtleDivider } from '../../components/ActivityItem'
 import { useStatusToast } from '../../components/Feedback'
 import { BronzeBadge, TudupayFlame } from '../../components/MerchantHeader'
+import { MaskIcon } from '../../components/MaskIcon'
+import diamond from '../../assets/icons/diamond.svg'
 
 // ─── Shared: level system ──────────────────────────────────────────────────
 
@@ -146,6 +148,27 @@ function StreakCard() {
 
 // ─── MerchantPoints ─────────────────────────────────────────────────────────
 
+// Datos puntos personales (modo personal)
+const USER_REDEEMS_DATA = [
+  { title: '$1 USDT a tu wallet',      sub: 'Se acredita al instante',                      cost: 1000 },
+  { title: '$5 USDT a tu wallet',      sub: 'Ahorras 500 pts',                              cost: 4500 },
+  { title: 'Recarga sin comisión',     sub: 'Un uso en recargas o cobros',                  cost: 2000 },
+  { title: 'Apuesta gratis de $10',    sub: 'Patrocinado por GolMax',                       cost: 3000 },
+  { title: '$10 USDT a tu wallet',     sub: 'Ahorras 500 pts',                              cost: 8500 },
+]
+const USER_HOW_EARN = [
+  { title: 'Orden P2P o de casa completada', rate: '0.5 pts por $1' },
+  { title: 'Compras con tarjeta',            rate: '1 pt por $1'    },
+  { title: 'Tus propias recargas a casas',   rate: '1–2 pts por $1' },
+  { title: 'Invita a un comerciante',        rate: '1,000 pts'      },
+]
+const USER_HISTORY_DATA = [
+  { title: 'Recarga Mas1×2',       date: 'Hoy 11:24', pts: '+24'  },
+  { title: 'Envío a Daniela R.',   date: 'Hoy 10:12', pts: '+16'  },
+  { title: 'Invitaste a un amigo', date: 'Ayer',       pts: '+50'  },
+  { title: 'Canje: $1 USDT',       date: '10 sep',     pts: '-100' },
+]
+
 const INITIAL_PTS = 240
 
 const PTS_HISTORY = [
@@ -178,18 +201,29 @@ function FloatingPts({ label }: { label: string }) {
 
 export function MerchantPoints() {
   const navigate = useNavigate()
-  const [points, setPoints] = useState(INITIAL_PTS)
+  const [mode, setMode] = useState<'comerciante' | 'personal'>('comerciante')
   const [tab, setTab] = useState<'canjear' | 'ganar' | 'historial'>('canjear')
   const toast = useStatusToast()
+
+  // ── Comerciante ──
+  const [points, setPoints] = useState(INITIAL_PTS)
   const displayPts = useCountUp(points)
   const ready = useReady(400)
   const [floats, setFloats] = useState<{ id: number; label: string; idx: number }[]>([])
-
   const level = getLevelForPoints(points)
   const nextLevel = LEVELS[LEVELS.indexOf(level) + 1]
   const progress = nextLevel
     ? Math.min(100, ((points - level.min) / (nextLevel.min - level.min)) * 100)
     : 100
+
+  // ── Personal ──
+  const [userPts, setUserPts] = useState(2500)
+  const [userFloats, setUserFloats] = useState<{ id: number; idx: number }[]>([])
+
+  function switchMode(m: 'comerciante' | 'personal') {
+    setMode(m)
+    setTab('canjear')
+  }
 
   function redeem(r: (typeof REDEEMS)[0], idx: number) {
     if (points < r.cost) return
@@ -200,50 +234,131 @@ export function MerchantPoints() {
     setTimeout(() => setFloats((f) => f.filter((x) => x.id !== id)), 950)
   }
 
+  function redeemUser(cost: number, idx: number) {
+    if (userPts < cost) return
+    const id = Date.now()
+    setUserPts((p) => p - cost)
+    setUserFloats((f) => [...f, { id, idx }])
+    toast.show(`Canjeaste ${cost.toLocaleString('es-CO')} pts`)
+    setTimeout(() => setUserFloats((f) => f.filter((x) => x.id !== id)), 950)
+  }
+
   return (
     <Screen glow={false} layout="fixed">
       <div className="flex h-full flex-col">
 
-        {/* ── Header siempre fijo ── */}
-        <div className="shrink-0 px-6 pt-8">
+        {/* ── Header + selector de modo ── */}
+        <div className="shrink-0 px-6 pt-8 pb-4">
           <ScreenHeader title="Mis puntos" onBack={() => navigate(-1)} />
+          <div className="mt-4">
+            <Tabs
+              value={mode}
+              onChange={switchMode}
+              options={[
+                { value: 'comerciante', label: 'Comerciante' },
+                { value: 'personal',    label: 'Personal'    },
+              ]}
+            />
+          </div>
         </div>
 
-        {/* ── Todo lo demás scrolleable ── */}
+        {/* ── Contenido scrolleable ── */}
         <div className="flex-1 overflow-y-auto [scrollbar-width:none]">
 
-          {/* Racha */}
-          <div className="px-6">
-            <StreakCard />
-          </div>
-
-          {/* Tarjeta de nivel */}
-          <div className="mx-6 flex flex-col gap-4 rounded-[12px] border border-[#4c556e66] bg-[#4c556e33] p-4 animate-[slide-up_0.5s_ease-out_both]">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-body2 text-body">
-                Nivel {level.name} <BronzeBadge />
-              </span>
-              {nextLevel && <span className="text-[12px] leading-4 text-muted">Siguiente: {nextLevel.name}</span>}
-            </div>
-            <p key={points} className="text-[40px] leading-[56px] font-medium text-title animate-[count-enter_0.3s_ease-out_both]">
-              {displayPts.toLocaleString('es-CO')} <span className="text-body1 text-body">pts</span>
-            </p>
-            {nextLevel && (
-              <div className="flex flex-col gap-1">
-                <div className="h-2 w-full overflow-clip rounded-[16px] bg-[#4c556e80]">
-                  <div
-                    className="h-2 rounded-[16px] bg-logo"
-                    style={{ width: ready ? `${progress}%` : '0%', transition: 'width 1.3s cubic-bezier(0.4,0,0.2,1)' }}
-                  />
-                </div>
-                <p className="text-[12px] leading-4 text-muted">
-                  Te faltan {nextLevel.min - points} pts para {nextLevel.name} · comisión baja a {nextLevel.commission}
-                </p>
+          {mode === 'comerciante' ? (
+            <>
+              {/* Racha */}
+              <div className="px-6">
+                <StreakCard />
               </div>
-            )}
-          </div>
 
-          {/* Tabs — se quedan fijos al llegar arriba */}
+              {/* Tarjeta de nivel — glassmorphism */}
+              <div className="relative mx-6 overflow-clip rounded-[16px] border border-[rgba(14,181,153,0.22)] bg-[rgba(14,181,153,0.07)] p-4 backdrop-blur-sm animate-[slide-up_0.5s_ease-out_both]">
+                {/* Diamante decorativo — desborda por la derecha */}
+                <span className="pointer-events-none absolute -right-5 top-1/2 -translate-y-1/2 select-none" style={{ opacity: 0.15 }}>
+                  <MaskIcon src={diamond} className="h-28 w-28" color="#0eb599" />
+                </span>
+                <div className="pointer-events-none absolute -top-6 -right-4 size-28 rounded-full bg-[#0eb599] opacity-[0.35] blur-[32px]"
+                  style={{ animation: 'orb-drift 7s ease-in-out infinite' }} />
+                <div className="pointer-events-none absolute -bottom-4 left-8 size-24 rounded-full bg-[#2eefcf] opacity-[0.28] blur-[24px]"
+                  style={{ animation: 'orb-drift 5s ease-in-out 1s infinite reverse' }} />
+                <div className="pointer-events-none absolute top-1/2 left-1/2 size-20 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#0eb599] opacity-[0.14] blur-[20px]"
+                  style={{ animation: 'orb-drift 9s ease-in-out 2.5s infinite' }} />
+                <div className="relative z-10 flex items-center gap-4">
+                  <span className="relative flex size-14 shrink-0 items-center justify-center rounded-full bg-[rgba(14,181,153,0.18)]"
+                    style={{ boxShadow: '0 0 24px rgba(14,181,153,0.4)' }}>
+                    <MaskIcon src={diamond} className="size-7" color="#d4fdfc" />
+                  </span>
+                  <div className="flex min-w-px flex-1 flex-col gap-1">
+                    <div className="flex items-center justify-between">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.9px] text-primary">Comerciante</p>
+                      <span className="flex items-center gap-[6px]">
+                        <BronzeBadge />
+                        {nextLevel && <span className="text-[10px] leading-3 text-muted">→ {nextLevel.name}</span>}
+                      </span>
+                    </div>
+                    <div className="flex items-end gap-1">
+                      <p key={points} className="text-[33px] leading-[40px] font-bold tracking-tight text-title tabular-nums animate-[count-enter_0.3s_ease-out_both]">
+                        {displayPts.toLocaleString('es-CO')}
+                      </p>
+                      <p className="mb-[4px] text-[16px] font-semibold text-primary">pts</p>
+                    </div>
+                    {nextLevel && (
+                      <div className="flex flex-col gap-[4px]">
+                        <div className="h-[3px] w-full overflow-clip rounded-full bg-[rgba(14,181,153,0.15)]">
+                          <div className="h-full rounded-full bg-gradient-to-r from-[#0eb599] to-[#2eefcf]"
+                            style={{ width: ready ? `${progress}%` : '0%', transition: 'width 1.3s cubic-bezier(0.4,0,0.2,1)' }} />
+                        </div>
+                        <p className="text-[10px] leading-3 text-muted">
+                          Te faltan {nextLevel.min - points} pts para {nextLevel.name} · comisión baja a {nextLevel.commission}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </>
+          ) : (
+            /* ── Tarjeta personal — glassmorphism ── */
+            <div className="relative mx-6 mt-2 overflow-clip rounded-[16px] border border-[rgba(14,181,153,0.22)] bg-[rgba(14,181,153,0.07)] p-4 backdrop-blur-sm animate-[slide-up_0.4s_ease-out_both]">
+              {/* Diamante decorativo — desborda por la derecha */}
+              <span className="pointer-events-none absolute -right-5 top-1/2 -translate-y-1/2 select-none" style={{ opacity: 0.15 }}>
+                <MaskIcon src={diamond} className="h-28 w-28" color="#0eb599" />
+              </span>
+              <div className="pointer-events-none absolute -top-6 -right-4 size-28 rounded-full bg-[#0eb599] opacity-[0.35] blur-[32px]"
+                style={{ animation: 'orb-drift 7s ease-in-out infinite' }} />
+              <div className="pointer-events-none absolute -bottom-4 left-8 size-24 rounded-full bg-[#2eefcf] opacity-[0.28] blur-[24px]"
+                style={{ animation: 'orb-drift 5s ease-in-out 1s infinite reverse' }} />
+              <div className="pointer-events-none absolute top-1/2 left-1/2 size-20 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#0eb599] opacity-[0.14] blur-[20px]"
+                style={{ animation: 'orb-drift 9s ease-in-out 2.5s infinite' }} />
+              <div className="relative flex items-center gap-4">
+                <span className="relative flex size-14 shrink-0 items-center justify-center rounded-full bg-[rgba(14,181,153,0.18)]"
+                  style={{ boxShadow: '0 0 24px rgba(14,181,153,0.4)' }}>
+                  <MaskIcon src={diamond} className="size-7" color="#d4fdfc" />
+                </span>
+                <div className="flex min-w-px flex-1 flex-col gap-1">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.9px] text-primary">Personal</p>
+                  <div className="flex items-end gap-1">
+                    <p key={userPts} className="text-[33px] leading-[40px] font-bold tracking-tight text-title tabular-nums animate-[count-enter_0.3s_ease-out_both]">
+                      {userPts.toLocaleString('es-CO')}
+                    </p>
+                    <p className="mb-[4px] text-[16px] font-semibold text-primary">pts</p>
+                  </div>
+                  <div className="flex flex-col gap-[4px]">
+                    <div className="h-[3px] w-full overflow-clip rounded-full bg-[rgba(14,181,153,0.15)]">
+                      <div className="h-full rounded-full bg-gradient-to-r from-[#0eb599] to-[#2eefcf]"
+                        style={{ width: `${Math.min((userPts / 2760) * 100, 100)}%` }} />
+                    </div>
+                    <p className="text-[10px] leading-3 text-muted">
+                      ≈ ${((userPts / 1000) * 1.37).toFixed(2)} en saldo · +293 pts este mes
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ── Sub-tabs (sticky) ── */}
           <div className="sticky top-0 z-10 px-6 py-4">
             <Tabs
               value={tab}
@@ -256,109 +371,175 @@ export function MerchantPoints() {
             />
           </div>
 
-          {/* Contenido del tab */}
+          {/* ── Contenido del sub-tab ── */}
           <div className="px-6 pb-8">
 
-          {tab === 'canjear' && (
-            <div className="mt-4 flex flex-col gap-3">
-              {REDEEMS.map((r, i) => {
-                const canAfford = points >= r.cost
-                const missing = r.cost - points
-                return (
-                  <div key={i} className="flex flex-col gap-3" style={{ animation: `slide-up 0.4s ease-out ${i * 0.09}s both` }}>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex flex-col gap-[2px]">
-                        <p className="text-body2 font-medium text-strong">{r.label}</p>
-                        <p className="text-[12px] leading-4 text-soft">{r.desc}</p>
-                        <p className="text-[12px] leading-4 text-logo">{r.cost.toLocaleString('es-CO')} pts</p>
+            {/* COMERCIANTE */}
+            {mode === 'comerciante' && tab === 'canjear' && (
+              <div className="mt-4 flex flex-col gap-3">
+                {REDEEMS.map((r, i) => {
+                  const canAfford = points >= r.cost
+                  const missing = r.cost - points
+                  return (
+                    <div key={i} className="flex flex-col gap-3" style={{ animation: `slide-up 0.4s ease-out ${i * 0.09}s both` }}>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex flex-col gap-[2px]">
+                          <p className="text-body2 font-medium text-strong">{r.label}</p>
+                          <p className="text-[12px] leading-4 text-soft">{r.desc}</p>
+                          <p className="text-[12px] leading-4 text-logo">{r.cost.toLocaleString('es-CO')} pts</p>
+                        </div>
+                        <div className="relative shrink-0">
+                          {floats.filter((f) => f.idx === i).map((f) => (
+                            <FloatingPts key={f.id} label={f.label} />
+                          ))}
+                          {canAfford ? (
+                            <button type="button" onClick={() => redeem(r, i)}
+                              className="flex min-h-12 items-center justify-center px-4 py-2 text-body2 font-medium text-primary active:opacity-70">
+                              Canjear
+                            </button>
+                          ) : (
+                            <button type="button" disabled
+                              className="flex min-h-12 items-center justify-center rounded-[8px] border-[1.5px] border-[#8891a7] bg-white/5 px-4 py-2 text-body2 font-medium text-muted">
+                              Faltan {missing.toLocaleString('es-CO')}
+                            </button>
+                          )}
+                        </div>
                       </div>
-                      <div className="relative shrink-0">
-                        {floats.filter((f) => f.idx === i).map((f) => (
-                          <FloatingPts key={f.id} label={f.label} />
-                        ))}
-                        {canAfford ? (
-                          <button
-                            type="button"
-                            onClick={() => redeem(r, i)}
-                            className="flex min-h-12 items-center justify-center px-4 py-2 text-body2 font-medium text-primary active:opacity-70"
-                          >
-                            Canjear
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            disabled
-                            className="flex min-h-12 items-center justify-center rounded-[8px] border-[1.5px] border-[#8891a7] bg-white/5 px-4 py-2 text-body2 font-medium text-muted"
-                          >
-                            Faltan {missing.toLocaleString('es-CO')}
-                          </button>
-                        )}
-                      </div>
+                      {i < REDEEMS.length - 1 && <SubtleDivider />}
                     </div>
-                    {i < REDEEMS.length - 1 && <SubtleDivider />}
-                  </div>
-                )
-              })}
-            </div>
-          )}
+                  )
+                })}
+              </div>
+            )}
 
-          {tab === 'ganar' && (
-            <div className="mt-4 flex flex-col gap-3">
-              {/* Tabla de niveles */}
-              <div className="overflow-clip rounded-[8px]">
-                {LEVELS.map((l, i) => (
-                  <div
-                    key={l.name}
-                    className={`flex items-center justify-between px-4 py-3 ${l.name === level.name ? 'bg-[#0eb5991a]' : 'bg-[#4c556e1a]'} ${i > 0 ? 'border-t border-[#4c556e33]' : ''}`}
-                    style={{ animation: `slide-up 0.4s ease-out ${i * 0.08}s both` }}
-                  >
-                    <div className="flex items-center gap-2">
-                      <LevelBadge name={l.name} animate={l.name === level.name} />
-                      <span className="text-[12px] leading-4 text-soft">
-                        {l.min === 0 ? 'Inicio' : `${l.min.toLocaleString()} pts`}
-                      </span>
+            {mode === 'comerciante' && tab === 'ganar' && (
+              <div className="mt-4 flex flex-col gap-3">
+                <div className="overflow-clip rounded-[8px]">
+                  {LEVELS.map((l, i) => (
+                    <div key={l.name}
+                      className={`flex items-center justify-between px-4 py-3 ${l.name === level.name ? 'bg-[#0eb5991a]' : 'bg-[#4c556e1a]'} ${i > 0 ? 'border-t border-[#4c556e33]' : ''}`}
+                      style={{ animation: `slide-up 0.4s ease-out ${i * 0.08}s both` }}>
+                      <div className="flex items-center gap-2">
+                        <LevelBadge name={l.name} animate={l.name === level.name} />
+                        <span className="text-[12px] leading-4 text-soft">
+                          {l.min === 0 ? 'Inicio' : `${l.min.toLocaleString()} pts`}
+                        </span>
+                      </div>
+                      <span className="text-[12px] leading-4 font-medium text-body">Comisión {l.commission}</span>
                     </div>
-                    <span className="text-[12px] leading-4 font-medium text-body">Comisión {l.commission}</span>
+                  ))}
+                </div>
+                <div className="rounded-[8px] bg-[#0eb5991a] px-4 py-3 text-[12px] leading-4 text-body animate-[fade-in_0.4s_ease-out_0.4s_both]">
+                  Gana <span className="font-semibold text-primary">10 pts</span> por orden completada,{' '}
+                  <span className="font-semibold text-primary">20 pts</span> por respuesta rápida (&lt; 2 min) y{' '}
+                  <span className="font-semibold text-primary">50 pts</span> por cada amigo que se una como comerciante.
+                </div>
+              </div>
+            )}
+
+            {mode === 'comerciante' && tab === 'historial' && (
+              <div className="mt-4 flex flex-col gap-4 animate-[fade-in_0.3s_ease-out_both]">
+                {PTS_HISTORY.map((h, i) => (
+                  <div key={i} className="flex flex-col gap-3" style={{ animation: `slide-up 0.35s ease-out ${i * 0.07}s both` }}>
+                    <div className="flex items-start justify-between">
+                      <div className="flex flex-col gap-[2px]">
+                        <p className="text-body2 font-medium text-strong">{h.title}</p>
+                        <p className="text-[12px] leading-4 text-soft">{h.date}</p>
+                      </div>
+                      <p className={`shrink-0 text-body2 font-medium ${h.pts.startsWith('+') ? 'text-success' : 'text-danger'}`}>
+                        {h.pts} pts
+                      </p>
+                    </div>
+                    {i < PTS_HISTORY.length - 1 && <SubtleDivider />}
                   </div>
                 ))}
               </div>
-              {/* Tip */}
-              <div className="rounded-[8px] bg-[#0eb5991a] px-4 py-3 text-[12px] leading-4 text-body animate-[fade-in_0.4s_ease-out_0.4s_both]">
-                Gana <span className="font-semibold text-primary">10 pts</span> por orden completada,{' '}
-                <span className="font-semibold text-primary">20 pts</span> por respuesta rápida (&lt; 2 min) y{' '}
-                <span className="font-semibold text-primary">50 pts</span> por cada amigo que se una como comerciante.
-              </div>
-            </div>
-          )}
+            )}
 
-          {tab === 'historial' && (
-            <div className="mt-4 flex flex-col gap-4 animate-[fade-in_0.3s_ease-out_both]">
-              {PTS_HISTORY.map((h, i) => (
-                <div key={i} className="flex flex-col gap-3" style={{ animation: `slide-up 0.35s ease-out ${i * 0.07}s both` }}>
-                  <div className="flex items-start justify-between">
-                    <div className="flex flex-col gap-[2px]">
-                      <p className="text-body2 font-medium text-strong">{h.title}</p>
-                      <p className="text-[12px] leading-4 text-soft">{h.date}</p>
+            {/* PERSONAL */}
+            {mode === 'personal' && tab === 'canjear' && (
+              <div className="mt-4 flex flex-col gap-3">
+                {USER_REDEEMS_DATA.map((r, i) => {
+                  const canAfford = userPts >= r.cost
+                  const missing = r.cost - userPts
+                  return (
+                    <div key={i} className="flex flex-col gap-3" style={{ animation: `slide-up 0.4s ease-out ${i * 0.07}s both` }}>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex flex-col gap-[2px]">
+                          <p className="text-body2 font-medium text-strong">{r.title}</p>
+                          <p className="text-[12px] leading-4 text-muted">{r.sub}</p>
+                          <p className="text-[12px] leading-4 text-logo">{r.cost.toLocaleString('es-CO')} pts</p>
+                        </div>
+                        <div className="relative shrink-0">
+                          {userFloats.filter((f) => f.idx === i).map((f) => (
+                            <span key={f.id} className="pointer-events-none absolute right-0 -top-2 text-[13px] font-semibold text-primary"
+                              style={{ animation: 'float-up 0.9s ease-out forwards' }}>
+                              −{r.cost.toLocaleString('es-CO')}
+                            </span>
+                          ))}
+                          {canAfford ? (
+                            <button type="button" onClick={() => redeemUser(r.cost, i)}
+                              className="flex min-h-12 items-center justify-center px-4 py-2 text-body2 font-medium text-primary active:opacity-70">
+                              Canjear
+                            </button>
+                          ) : (
+                            <button type="button" disabled
+                              className="flex min-h-12 items-center justify-center rounded-[8px] border-[1.5px] border-[#8891a7] bg-white/5 px-4 py-2 text-body2 font-medium text-muted">
+                              Faltan {missing.toLocaleString('es-CO')}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      {i < USER_REDEEMS_DATA.length - 1 && <SubtleDivider />}
                     </div>
-                    <p className={`shrink-0 text-body2 font-medium ${h.pts.startsWith('+') ? 'text-success' : 'text-danger'}`}>
-                      {h.pts} pts
-                    </p>
+                  )
+                })}
+              </div>
+            )}
+
+            {mode === 'personal' && tab === 'ganar' && (
+              <div className="mt-4 flex flex-col gap-2">
+                {USER_HOW_EARN.map((item, i) => (
+                  <div key={i}
+                    className="flex items-center justify-between rounded-[8px] border border-[#11479266] bg-[#11479226] px-3 py-4"
+                    style={{ animation: `slide-up 0.4s ease-out ${i * 0.08}s both` }}>
+                    <p className="text-body2 font-medium text-title">{item.title}</p>
+                    <p className="shrink-0 text-body2 font-medium text-logo">{item.rate}</p>
                   </div>
-                  {i < PTS_HISTORY.length - 1 && <SubtleDivider />}
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
+
+            {mode === 'personal' && tab === 'historial' && (
+              <div className="mt-4 flex flex-col gap-4 animate-[fade-in_0.3s_ease-out_both]">
+                {USER_HISTORY_DATA.map((h, i) => (
+                  <div key={i} className="flex flex-col gap-3" style={{ animation: `slide-up 0.35s ease-out ${i * 0.07}s both` }}>
+                    <div className="flex items-start justify-between">
+                      <div className="flex flex-col gap-[2px]">
+                        <p className="text-body2 font-medium text-strong">{h.title}</p>
+                        <p className="text-[12px] leading-4 text-soft">{h.date}</p>
+                      </div>
+                      <p className={`shrink-0 text-body2 font-medium ${h.pts.startsWith('+') ? 'text-success' : 'text-danger'}`}>
+                        {h.pts} pts
+                      </p>
+                    </div>
+                    {i < USER_HISTORY_DATA.length - 1 && <SubtleDivider />}
+                  </div>
+                ))}
+              </div>
+            )}
 
           </div>
         </div>
 
-        {/* Ver ranking — siempre visible */}
-        <div className="shrink-0 border-t border-[#4c556e33] px-6 pt-4 pb-8">
-          <Button level="secondary" className="w-full" onClick={() => navigate('/comercio/ranking')}>
-            Ver ranking de comerciantes
-          </Button>
-        </div>
+        {/* Ver ranking — solo en modo comerciante */}
+        {mode === 'comerciante' && (
+          <div className="shrink-0 border-t border-[#4c556e33] px-6 pt-4 pb-8">
+            <Button level="secondary" className="w-full" onClick={() => navigate('/comercio/ranking')}>
+              Ver ranking de comerciantes
+            </Button>
+          </div>
+        )}
 
       </div>
       {toast.node}
@@ -397,20 +578,41 @@ export function MerchantRetos() {
         <div className="flex-1 overflow-y-auto [scrollbar-width:none] px-6 pt-8 pb-4">
         <ScreenHeader title="Retos" onBack={() => navigate(-1)} />
 
-        {/* Resumen */}
-        <div className="mt-6 flex items-center justify-between rounded-[8px] bg-[#4c556e33] px-4 py-3 animate-[slide-up_0.4s_ease-out_both]">
-          <div className="flex flex-col gap-[2px]">
-            <p className="text-body2 font-medium text-title">{doneCt} de {RETOS_WEEKLY.length} completados</p>
-            <p className="text-[12px] leading-4 text-soft">+{pendingPts.toLocaleString()} pts aún disponibles esta semana</p>
-          </div>
-          <div className="flex gap-[3px]">
-            {RETOS_WEEKLY.map((r, i) => (
-              <span
-                key={i}
-                className={`size-2 rounded-full ${r.done ? 'bg-primary' : 'bg-[#4c556e80]'}`}
-                style={{ animation: `bounce-in 0.4s ease-out ${i * 0.08}s both` }}
-              />
-            ))}
+        {/* Resumen — card morada con trofeo */}
+        <div className="relative mt-6 overflow-hidden rounded-[14px] border border-[#fec32040] bg-[#fec32010] px-4 py-4 animate-[slide-up_0.4s_ease-out_both]">
+          {/* Trofeo decorativo — desborda por la derecha */}
+          <svg
+            viewBox="0 0 24 24"
+            className="pointer-events-none absolute -right-4 top-1/2 h-24 w-24 -translate-y-1/2 select-none"
+            fill="none"
+            stroke="#fec320"
+            strokeWidth="0.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ opacity: 0.22 }}
+          >
+            <path d="M6 2h12v9a6 6 0 01-12 0V2z" />
+            <path d="M6 4H4a2 2 0 000 4h2" />
+            <path d="M18 4h2a2 2 0 010 4h-2" />
+            <path d="M12 17v2" />
+            <rect x="9" y="19" width="6" height="1.5" rx="0.75" />
+            <rect x="7" y="20.5" width="10" height="2" rx="1" />
+          </svg>
+          <div className="flex flex-col gap-[6px] pr-16">
+            <div className="flex items-end gap-[6px]">
+              <p className="text-[32px] font-bold leading-none text-title tabular-nums">{doneCt}<span className="text-[18px] text-muted">/{RETOS_WEEKLY.length}</span></p>
+              <p className="mb-[3px] text-[12px] font-medium leading-4 text-[#fec320]">completados</p>
+            </div>
+            <p className="text-[11px] leading-3 text-muted">+{pendingPts.toLocaleString()} pts aún disponibles</p>
+            <div className="mt-1 flex gap-[4px]">
+              {RETOS_WEEKLY.map((r, i) => (
+                <span
+                  key={i}
+                  className={`h-[3px] w-6 rounded-full ${r.done ? 'bg-[#fec320]' : 'bg-[#fec32033]'}`}
+                  style={{ animation: `bounce-in 0.4s ease-out ${i * 0.08}s both` }}
+                />
+              ))}
+            </div>
           </div>
         </div>
 

@@ -17,6 +17,17 @@ function OrdersIcon() {
   )
 }
 
+/** Iconoir open-book — ícono de academia/aprender. */
+function LearnIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 21V7" />
+      <path d="M12 7C10 4 6 3 3 5v14c3-2 7-1 9 2z" />
+      <path d="M12 7c2-3 6-4 9-2v14c-3-2-7-1-9 2z" />
+    </svg>
+  )
+}
+
 /**
  * Molecule · MenuMobile: barra inferior flotante (386 × 72).
  * Usuario: Inicio · Servicios · Tarjeta (Button menu 118 × 56).
@@ -36,19 +47,20 @@ export function MenuMobile() {
         { to: '/home', label: 'Inicio', icon: <MaskIcon src={home} /> },
         { to: '/servicios', label: 'Servicios', icon: <MaskIcon src={services} /> },
         { to: '/tarjeta', label: 'Tarjeta', icon: <MaskIcon src={card} /> },
+        { to: '/aprender', label: 'Academia', icon: <LearnIcon /> },
       ]
   return (
     <div className="pointer-events-none z-20 flex justify-center pb-4">
       <nav className="pointer-events-auto relative h-[72px] w-[386px] overflow-clip rounded-full drop-shadow-[0_4px_2px_#041225]">
         <div className="absolute inset-0 bg-[#4c556e33] backdrop-blur-[75px]" />
-        <div className={`absolute top-1/2 left-[calc(50%-0.5px)] flex h-14 w-[369px] -translate-x-1/2 -translate-y-1/2 items-center ${merchant ? 'gap-1' : 'gap-2'}`}>
+        <div className="absolute top-1/2 left-[calc(50%-0.5px)] flex h-14 w-[369px] -translate-x-1/2 -translate-y-1/2 items-center gap-1">
           {items.map((it) => (
             <NavLink
               key={it.to}
               to={it.to}
               end={'end' in it ? it.end : false}
               className={({ isActive }) =>
-                `relative flex h-14 flex-col items-center justify-center gap-[2px] rounded-full ${merchant ? 'min-w-px flex-1' : 'w-[118px] shrink-0'} ${
+                `relative flex h-14 min-w-px flex-1 flex-col items-center justify-center gap-[2px] rounded-full ${
                   isActive ? 'bg-[#0eb5991a] text-primary' : 'text-title'
                 }`
               }

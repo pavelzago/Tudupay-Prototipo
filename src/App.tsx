@@ -35,6 +35,7 @@ import SendWallet, { SendWalletDone } from './screens/send/SendWallet'
 import P2PFlow from './screens/p2p/P2PFlow'
 import MagicLink from './screens/magic/MagicLink'
 import { Notifications, Points } from './screens/extra/Extras'
+import { LearnHub, LessonDetail, VideoFeedScreen } from './screens/learn/Learn'
 import Pending from './screens/Pending'
 
 export default function App() {
@@ -128,6 +129,9 @@ export default function App() {
             <Route path="/magic/retiro" element={<MagicLink key="ret" kind="retiro" />} />
             <Route path="/notificaciones" element={<Notifications />} />
             <Route path="/puntos" element={<Points />} />
+            <Route path="/aprender" element={<LearnHub />} />
+            <Route path="/aprender/videos" element={<VideoFeedScreen />} />
+            <Route path="/aprender/:id" element={<LessonDetail />} />
             <Route path="*" element={<Pending />} />
           </Routes>
         </PhoneFrame>

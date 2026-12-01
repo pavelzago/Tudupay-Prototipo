@@ -51,29 +51,25 @@ function CoinsSwapIcon() {
 }
 
 /** Figma: Home usuario | Cop | Mobile (402 × 1165) */
-/** Tarjeta "Mis comisiones" del Home comerciante. */
+/** Tarjeta "Mis comisiones" del Home comerciante — card cuadrada con % decorativo. */
 function CommissionCard({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex w-[350px] flex-col items-start overflow-clip rounded-[8px] bg-[#0eb59933] p-3 text-left active:bg-[#0eb5994d]">
-      <span className="flex w-full items-center justify-between">
-        <span className="flex min-w-px flex-1 items-center gap-2">
-          <span className="relative block size-8 shrink-0 overflow-clip">
-            <span className="absolute inset-[8.33%]">
-              <span className="absolute inset-[-2.81%]">
-                <img alt="" className="block size-full max-w-none" src={percentage} />
-              </span>
-            </span>
-          </span>
-          <span className="flex min-w-px flex-1 flex-col items-start">
-            <span className="text-body2 font-medium whitespace-nowrap text-title">Mis comisiones</span>
-            <span className="w-full text-caption text-soft">Venta 1,2% · Compra 0,9% · plataforma 0,3%</span>
-          </span>
-        </span>
-        <span className="flex items-center gap-3">
-          <span className="flex w-[72px] flex-col items-end justify-center text-body2 font-medium whitespace-nowrap text-title">$ 22,00</span>
-          <Icon src={chevronWhite} />
-        </span>
-      </span>
+    <button
+      type="button"
+      onClick={onClick}
+      className="relative flex flex-1 flex-col gap-[6px] overflow-hidden rounded-[14px] border border-[#0eb5993a] bg-[#0eb59918] p-4 text-left active:brightness-110"
+      style={{ minHeight: 120 }}
+    >
+      {/* Símbolo % decorativo — desborda abajo-derecha */}
+      <span className="pointer-events-none absolute -bottom-3 -right-1 select-none text-[88px] font-black leading-none text-[#0eb599] opacity-[0.13]">%</span>
+      <div className="flex flex-col gap-[1px]">
+        <p className="text-[10px] font-bold uppercase tracking-[0.9px] text-primary">Comisiones</p>
+        <p className="text-[10px] leading-3 text-muted">Venta 1,2% · Compra 0,9%</p>
+      </div>
+      <div className="flex flex-col gap-[1px]">
+        <p className="text-[26px] font-bold leading-8 text-title tabular-nums">$22.00</p>
+        <p className="text-[10px] leading-3 text-muted">ganadas hoy</p>
+      </div>
     </button>
   )
 }
@@ -155,10 +151,12 @@ export default function HomeUser({ sheet, merchant }: { sheet?: 'deposito' | 'en
           {!merchant && <BannerFriend onInvite={() => navigate('/invitar')} />}
           {merchant ? (
             <>
-              <PeakHoursBanner onClick={() => navigate('/comercio/ordenes?tab=disponibles')} />
-              <CommissionCard onClick={() => navigate('/comercio/comisiones')} />
+              {online && <PeakHoursBanner onClick={() => navigate('/comercio/ordenes?tab=disponibles')} />}
               <MerchantPointsBanner onClick={() => navigate('/comercio/puntos')} />
-              <MerchantRetosBanner onClick={() => navigate('/comercio/retos')} />
+              <div className="flex gap-3">
+                <CommissionCard onClick={() => navigate('/comercio/comisiones')} />
+                <MerchantRetosBanner onClick={() => navigate('/comercio/retos')} />
+              </div>
             </>
           ) : (
             <PointsBanner onClick={() => navigate('/puntos')} />
