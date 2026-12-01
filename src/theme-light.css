@@ -104,11 +104,29 @@
 :root[data-theme="light"] .text-\[\#fee49a\]  { color: #7a5901 !important; }
 :root[data-theme="light"] .text-\[\#ffefc2\]  { color: #7a5901 !important; }
 
-/* Badge active / Set button */
+/* Badge active — fondo teal, texto blanco */
 :root[data-theme="light"] .badge-active {
   background-color: #0b9880 !important;
   border-color: #0b9880 !important;
-  color: #ffffff;
+  color: #ffffff !important;
 }
 :root[data-theme="light"] .banner-friend { background-color: #0eb59926 !important; }
 :root[data-theme="light"] .set-main      { background-color: #0eb599 !important; }
+
+/* Tabs — contenedor blanco translúcido */
+:root[data-theme="light"] .bg-\[\#4c556e4d\] { background-color: #ffffff80 !important; }
+:root[data-theme="light"] .active\:bg-\[\#4c556e4d\]:active { background-color: #ffffffb3 !important; }
+
+/* Celebración de racha — fondo claro en light */
+:root[data-theme="light"] .racha-overlay {
+  background: rgba(240, 245, 255, 0.95) !important;
+  backdrop-filter: blur(16px) !important;
+}
+
+/* Modales / overlays oscuros → blanco translúcido con blur en light */
+:root[data-theme="light"] .bg-\[\#4c556e33\].backdrop-blur-\[75px\] {
+  background-color: #ffffffcc !important;
+}
+:root[data-theme="light"] .bg-\[\#4c556e1a\].backdrop-blur-\[25px\] {
+  background-color: #ffffff80 !important;
+}

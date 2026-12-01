@@ -56,7 +56,7 @@ function StreakCelebration({ day, onClose }: { day: number; onClose: () => void 
 
   return createPortal(
     <div
-      className="absolute inset-0 z-50 flex flex-col items-center justify-center"
+      className="racha-overlay absolute inset-0 z-50 flex flex-col items-center justify-center"
       style={{ background: 'rgba(4,18,37,0.93)', animation: 'fade-in 0.3s ease-out' }}
       onClick={onClose}
     >
