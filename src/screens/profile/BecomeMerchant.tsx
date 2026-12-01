@@ -202,7 +202,7 @@ export default function BecomeMerchant() {
           </div>
         </div>
 
-        <div className="absolute top-[786px] left-0 flex w-[402px] flex-col items-center gap-4">
+        <div className="absolute top-[786px] left-0 flex w-full flex-col items-center gap-4">
           <div
             ref={track}
             onScroll={(e) => setSlide(Math.round(e.currentTarget.scrollLeft / 362))}

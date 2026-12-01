@@ -51,9 +51,9 @@ export function MenuMobile() {
       ]
   return (
     <div className="pointer-events-none z-20 flex justify-center pb-4">
-      <nav className="pointer-events-auto relative h-[72px] w-[386px] overflow-clip rounded-full drop-shadow-[0_4px_2px_#041225]">
+      <nav className="pointer-events-auto relative h-[72px] w-[calc(100%-16px)] overflow-clip rounded-full drop-shadow-[0_4px_2px_#041225]">
         <div className="absolute inset-0 bg-[#4c556e33] backdrop-blur-[75px]" />
-        <div className="absolute top-1/2 left-[calc(50%-0.5px)] flex h-14 w-[369px] -translate-x-1/2 -translate-y-1/2 items-center gap-1">
+        <div className="absolute top-1/2 left-1/2 flex h-14 w-[calc(100%-16px)] -translate-x-1/2 -translate-y-1/2 items-center gap-1">
           {items.map((it) => (
             <NavLink
               key={it.to}

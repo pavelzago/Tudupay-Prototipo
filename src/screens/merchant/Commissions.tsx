@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Screen'
+import { Button } from '../../components/Button'
 import { TitleHeader } from '../../components/TitleHeader'
 import { Badge } from '../../components/Badge'
 import { Tabs } from '../../components/Tabs'
@@ -51,15 +52,8 @@ export default function Commissions() {
     <Screen glow={false} layout="fixed">
       <div className="flex h-full flex-col">
       {/* Header fijo */}
-        <div className="shrink-0 flex w-full items-center justify-between px-6 pt-8">
+        <div className="shrink-0 px-6 pt-8">
           <TitleHeader title="Comisiones" subtitle="Revisa tus comisiones ganadas" onBack={() => navigate(-1)} />
-          <button
-            type="button"
-            onClick={() => navigate('/comercio/comisiones/configurar')}
-            className="shrink-0 rounded-md border-[1.5px] border-[#2c2f3a4d] bg-white/5 px-3 py-2 text-[12px] leading-4 text-primary active:bg-white/10"
-          >
-            Configurar tarifas
-          </button>
         </div>
 
         {/* Contenido scrolleable */}
@@ -80,7 +74,7 @@ export default function Commissions() {
               </span>
             ))}
           </div>
-          <div className="mt-4 h-[269px] w-[354px] overflow-clip rounded-[12px] border border-[#4c556e66] bg-[#4c556e33] px-[15px] pt-[15px]">
+          <div className="mt-4 h-[269px] w-full overflow-clip rounded-[12px] border border-[#4c556e66] bg-[#4c556e33] px-[15px] pt-[15px]">
             <p className="text-body2 text-muted">Total ganado • {p.label}</p>
             <p key={period} className="mt-2 text-h5 font-medium text-white animate-[count-enter_0.5s_ease-out_both]">{p.total}</p>
             <p key={period + 'tx'} className="mt-[8px] text-body2 text-muted animate-[fade-in_0.6s_ease-out_0.1s_both]">{p.tx}</p>
@@ -133,6 +127,13 @@ export default function Commissions() {
               </div>
             ))}
           </div>
+        </div>
+
+        {/* Botón fijo inferior */}
+        <div className="shrink-0 px-6 pb-8 pt-3">
+          <Button level="secondary" className="w-full" onClick={() => navigate('/comercio/comisiones/configurar')}>
+            Configuración de comisiones
+          </Button>
         </div>
       </div>
     </Screen>

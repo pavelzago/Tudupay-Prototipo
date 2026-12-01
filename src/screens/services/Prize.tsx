@@ -29,7 +29,7 @@ type Step = 'form' | 'processing' | 'ok-usdt' | 'order' | 'ok-bank' | 'rejected'
 
 function DestCard({ checked, onClick, icon, title, sub }: { checked: boolean; onClick: () => void; icon: string; title: string; sub: string }) {
   return (
-    <button type="button" onClick={onClick} className="flex w-[354px] items-center justify-between rounded-[8px] bg-[#4c556e4d] px-4 py-3 text-left active:bg-[#4c556e66]">
+    <button type="button" onClick={onClick} className="flex w-full items-center justify-between rounded-[8px] bg-[#4c556e4d] px-4 py-3 text-left active:bg-[#4c556e66]">
       <span className="flex items-center gap-2">
         <span className="relative size-8 shrink-0">
           <img alt="" className="absolute inset-0 size-full max-w-none object-cover" src={icon} />

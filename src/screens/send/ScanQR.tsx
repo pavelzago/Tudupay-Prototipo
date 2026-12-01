@@ -31,10 +31,10 @@ export default function ScanQR() {
   return (
     <Screen glow={false}>
       <div className="relative min-h-[874px] overflow-hidden">
-        <div className="absolute inset-0 h-[874px] w-[402px]">
+        <div className="absolute inset-0">
           <img alt="" className="absolute inset-0 block size-full max-w-none" src={exclude} />
         </div>
-        <div className="absolute inset-0 h-[874px] w-[402px] bg-[#4c556e1a] backdrop-blur-[25px]" />
+        <div className="absolute inset-0 bg-[#4c556e1a] backdrop-blur-[25px]" />
 
         <div className="absolute top-8 left-6 w-[354px]">
           <TitleHeader title="Escanear código QR" onBack={() => navigate('/home/enviar')} />

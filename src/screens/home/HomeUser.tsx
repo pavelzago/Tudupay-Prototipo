@@ -49,17 +49,17 @@ function CoinsSwapIcon() {
 }
 
 /** Figma: Home usuario | Cop | Mobile (402 × 1165) */
-/** Tarjeta "Mis comisiones" del Home comerciante — card cuadrada con % decorativo. */
+/** Tarjeta "Mis comisiones" del Home comerciante — card cuadrada con % iconoir decorativo. */
 function CommissionCard({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="relative flex flex-1 flex-col gap-[6px] overflow-hidden rounded-[14px] border border-[#0eb5993a] bg-[#0eb59918] p-4 text-left active:brightness-110"
+      className="relative flex flex-1 flex-col gap-[6px] overflow-hidden rounded-[14px] bg-[#4c556e33] p-4 text-left active:brightness-110"
       style={{ minHeight: 120 }}
     >
       {/* Símbolo % decorativo — desborda abajo-derecha */}
-      <span className="pointer-events-none absolute -bottom-3 -right-1 select-none text-[88px] font-black leading-none text-[#0eb599] opacity-[0.13]">%</span>
+      <span className="pointer-events-none absolute -bottom-3 -right-1 select-none text-[88px] font-black leading-none text-[#0eb599] opacity-[0.22]">%</span>
       <div className="flex flex-col gap-[1px]">
         <p className="text-[10px] font-bold uppercase tracking-[0.9px] text-primary">Comisiones</p>
         <p className="text-[10px] leading-3 text-muted">Venta 1,2% · Compra 0,9%</p>

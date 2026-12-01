@@ -136,7 +136,7 @@ export function WalletPicker({ value, onChange, title = '¿Con qué saldo quiere
           key={w}
           type="button"
           onClick={() => onChange(w)}
-          className="flex w-[354px] flex-col items-start overflow-clip rounded-[8px] border border-transparent bg-[#4c556e4d] px-4 py-3 text-left active:bg-[#4c556e66]"
+          className="flex w-full flex-col items-start overflow-clip rounded-[8px] border border-transparent bg-[#4c556e4d] px-4 py-3 text-left active:bg-[#4c556e66]"
         >
           <span className="flex w-full items-center justify-between">
             <span className="flex items-center gap-2">
@@ -239,7 +239,7 @@ export function PinSheet({ open, amountText, onClose, onDone }: { open: boolean;
     <div className="absolute inset-0">
       <button type="button" aria-label="Cerrar" onClick={onClose} className={`absolute inset-0 bg-[#4c556e1a] backdrop-blur-[25px] transition-opacity ${shown ? 'opacity-100' : 'opacity-0'}`} />
       <div
-        className={`absolute top-[385px] left-0 flex w-[402px] flex-col items-center gap-5 rounded-t-[32px] bg-bg-down px-6 pt-3 pb-6 transition-transform duration-300 ${shown ? 'translate-y-0' : 'translate-y-full'}`}
+        className={`absolute top-[385px] left-0 right-0 flex flex-col items-center gap-5 rounded-t-[32px] bg-bg-down px-6 pt-3 pb-6 transition-transform duration-300 ${shown ? 'translate-y-0' : 'translate-y-full'}`}
       >
         <div className="h-1 w-9 shrink-0 rounded-[2px] bg-[#2c2f3a]" />
         <p className="text-h5 font-semibold whitespace-nowrap text-title">Confirma con tu PIN</p>

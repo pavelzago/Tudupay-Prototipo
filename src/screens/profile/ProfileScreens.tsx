@@ -239,7 +239,7 @@ export function SecurityScreen() {
             onClick={bio ? undefined : () => setPrompt(true)}
           />
         </div>
-        <div className={`absolute left-6 w-[354px] ${prompt ? 'top-[771px]' : 'top-[795px]'}`}>
+        <div className={`absolute left-6 right-6 ${prompt ? 'top-[771px]' : 'top-[795px]'}`}>
           <InfoRow title={LAST_SESSION} subtitle="Última sesión" center />
         </div>
       </div>

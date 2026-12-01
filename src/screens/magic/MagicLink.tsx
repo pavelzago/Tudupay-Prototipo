@@ -57,7 +57,7 @@ function ExitDialog({ open, title, onCancel, onExit }: { open: boolean; title: s
   if (!open) return null
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#000e3547] backdrop-blur-[2px]">
-      <div className="flex w-[354px] flex-col gap-6 rounded-[8px] bg-[#071d3c] p-6 shadow-[0_16px_16px_#041225]">
+      <div className="flex w-full flex-col gap-6 rounded-[8px] bg-[#071d3c] p-6 shadow-[0_16px_16px_#041225]">
         <div className="flex flex-col gap-4">
           <div className="flex items-start justify-between">
             <p className="text-body1 font-semibold text-title">{title}</p>

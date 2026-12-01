@@ -274,7 +274,7 @@ export function FlowHeader({ title, subtitle, onBack }: { title: string; subtitl
 /** Barra de 3 pasos (Orden aceptada · Pago · Acreditación). */
 export function Stepper({ labels, done }: { labels: string[]; done: number }) {
   return (
-    <div className="flex w-[354px] items-center gap-[7px]">
+    <div className="flex w-full items-center gap-[7px]">
       {labels.map((l, i) => (
         <div key={l} className="flex min-w-px flex-1 flex-col items-start justify-center gap-1">
           <div className={`h-2 w-full rounded-[8px] transition-colors ${i < done ? 'bg-primary' : 'bg-[#4c556e4d]'}`} />

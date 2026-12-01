@@ -183,7 +183,7 @@ export default function P2PFlow({ mode }: { mode: Mode }) {
           {keypad ? (
             <>
               <div className="mx-6 mt-2">{note}</div>
-              <div className="mt-auto flex w-[402px] flex-col gap-3 rounded-t-[24px] bg-[#4c556e33] px-6 pt-4 pb-6">
+              <div className="mt-auto flex w-full flex-col gap-3 rounded-t-[24px] bg-[#4c556e33] px-6 pt-4 pb-6">
                 {[
                   ['1', '2', '3'],
                   ['4', '5', '6'],
@@ -243,7 +243,7 @@ export default function P2PFlow({ mode }: { mode: Mode }) {
                     type="button"
                     disabled={disabled}
                     onClick={() => setBank(bk.id)}
-                    className={`flex h-14 w-[354px] items-center justify-between rounded-[8px] border px-4 text-left ${
+                    className={`flex h-14 w-full items-center justify-between rounded-[8px] border px-4 text-left ${
                       on ? 'border-primary bg-[#0eb5990d]' : disabled ? 'border-transparent bg-[#4c556e33]' : 'border-transparent bg-[#4c556e4d]'
                     }`}
                   >

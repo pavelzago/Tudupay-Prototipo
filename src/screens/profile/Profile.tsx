@@ -18,7 +18,6 @@ import shield from '../../assets/icons/shield.svg'
 import support from '../../assets/icons/support.svg'
 import share from '../../assets/icons/share-light.svg'
 import logout from '../../assets/icons/logout.svg'
-import percentage from '../../assets/icons/percentage-group.svg'
 import { BronzeBadge } from '../../components/MerchantHeader'
 
 /** Íconos con grupo interno (insets exactos de Figma). */
@@ -143,7 +142,13 @@ export default function Profile() {
                 <SettingsRow icon={<Icon src={bank} />} label="Cuentas" onClick={() => navigate('/perfil/cuentas')} />
                 {merchant ? (
                   <SettingsRow
-                    icon={<GroupIcon src={percentage} inset="8.33%" inner="-2.81%" />}
+                    icon={
+                      <svg viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="8" cy="8" r="2" />
+                        <circle cx="16" cy="16" r="2" />
+                        <path d="M19 5L5 19" />
+                      </svg>
+                    }
                     label="Configuración de comisiones"
                     onClick={() => navigate('/comercio/comisiones/configurar')}
                   />

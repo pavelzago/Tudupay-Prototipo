@@ -213,7 +213,7 @@ export default function Convert() {
         </div>
 
         {keypad && (
-          <div className="absolute bottom-[0.41px] left-0 flex w-[402px] flex-col items-start gap-3 overflow-clip rounded-[24px] border border-transparent bg-[#4c556e33] px-6 py-4 shadow-[0_12px_32px_rgba(0,0,0,0.1)]">
+          <div className="absolute bottom-[0.41px] left-0 flex w-full flex-col items-start gap-3 overflow-clip rounded-[24px] border border-transparent bg-[#4c556e33] px-6 py-4 shadow-[0_12px_32px_rgba(0,0,0,0.1)]">
             {[
               ['1', '2', '3'],
               ['4', '5', '6'],
