@@ -44,11 +44,20 @@
 :root[data-theme="light"] .bg-\[\#e052564d\]  { background-color: #fce9ea !important; }
 :root[data-theme="light"] .bg-\[\#ea868933\]  { background-color: #fce9ea !important; }
 
-/* Warnings */
-:root[data-theme="light"] .bg-\[\#b786011a\]  { background-color: #fff4d6 !important; }
-:root[data-theme="light"] .bg-\[\#b7860145\]  { background-color: #ffefc2 !important; }
-:root[data-theme="light"] .bg-\[\#ffb7003b\]  { background-color: #fff1cc !important; }
-:root[data-theme="light"] .bg-\[\#ff9b773b\]  { background-color: #ffe4d4 !important; }
+/* Warnings / amarillos — fondo cálido, texto ámbar oscuro */
+:root[data-theme="light"] .bg-\[\#b786011a\]   { background-color: #fff8e8 !important; }
+:root[data-theme="light"] .bg-\[\#b7860145\]   { background-color: #fff2cc !important; }
+:root[data-theme="light"] .bg-\[\#ffb7003b\]   { background-color: #fff4d6 !important; }
+:root[data-theme="light"] .bg-\[\#ff9b773b\]   { background-color: #ffe8d9 !important; }
+:root[data-theme="light"] .bg-\[\#ffefc24d\]   { background-color: #fff4d6 !important; }
+:root[data-theme="light"] .bg-\[\#fee49a1a\]   { background-color: #fff8e8 !important; }
+/* Amarillo del merchant (retos/gamification) */
+:root[data-theme="light"] .bg-\[\#fec32033\]   { background-color: #fff4d6 !important; }
+:root[data-theme="light"] .bg-\[\#fec32010\]   { background-color: #fffbf0 !important; }
+:root[data-theme="light"] .bg-\[\#fec32040\]   { background-color: #ffefc2 !important; }
+:root[data-theme="light"] .border-\[\#fec32040\] { border-color: #e8b84a !important; }
+/* Texto amarillo → ámbar oscuro legible */
+:root[data-theme="light"] .text-\[\#fec320\]   { color: #8a5f00 !important; }
 
 /* Success */
 :root[data-theme="light"] .bg-\[\#cef3d73b\]  { background-color: #d8f5e0 !important; }
