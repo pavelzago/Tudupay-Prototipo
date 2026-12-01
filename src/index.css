@@ -157,6 +157,19 @@ button {
   50%  { transform: translateY(55vh) rotate(-240deg) scaleX(-1); }
   100% { transform: translateY(110vh) rotate(-480deg) scaleX(1); }
 }
+@keyframes tudumind-pulse {
+  0%   { transform: scale(1);    opacity: 0.7; }
+  70%  { transform: scale(1.55); opacity: 0; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+@keyframes tudumind-rotate {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes typing-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30%            { transform: translateY(-4px); opacity: 1; }
+}
 @keyframes orb-drift {
   0%   { transform: translate(0, 0)        scale(1);    }
   25%  { transform: translate(14px, -16px) scale(1.12); }

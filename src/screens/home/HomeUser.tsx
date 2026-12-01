@@ -15,6 +15,7 @@ import { ASSETS } from '../../lib/data'
 import { DepositSheet } from './DepositSheet'
 import { SendSheet } from './SendSheet'
 import { RequestSheet } from '../merchant/RequestSheet'
+import { TuduMindFab } from '../merchant/TuduMind'
 import { useSession } from '../../lib/session'
 import { useStatusToast } from '../../components/Feedback'
 import { REQUESTS } from '../../lib/orders'
@@ -199,6 +200,7 @@ export default function HomeUser({ sheet, merchant }: { sheet?: 'deposito' | 'en
 
         <MenuMobile />
       </div>
+      {merchant && <TuduMindFab />}
       {merchant && (
         <RequestSheet
           request={req === null ? null : REQUESTS[req]}

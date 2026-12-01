@@ -37,6 +37,7 @@ import MagicLink from './screens/magic/MagicLink'
 import { Notifications, Points } from './screens/extra/Extras'
 import { LearnHub, LessonDetail, VideoFeedScreen } from './screens/learn/Learn'
 import Pending from './screens/Pending'
+import { TuduMindChat, TuduMindAutomations } from './screens/merchant/TuduMind'
 
 export default function App() {
   return (
@@ -133,6 +134,8 @@ export default function App() {
             <Route path="/aprender" element={<LearnHub />} />
             <Route path="/aprender/videos" element={<VideoFeedScreen />} />
             <Route path="/aprender/:id" element={<LessonDetail />} />
+            <Route path="/comercio/tudumind" element={<TuduMindChat />} />
+            <Route path="/comercio/tudumind/automatizaciones" element={<TuduMindAutomations />} />
             <Route path="*" element={<Pending />} />
           </Routes>
         </PhoneFrame>

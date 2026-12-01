@@ -137,21 +137,35 @@ export default function Profile() {
             </div>
 
             <div className="flex w-full flex-col items-start gap-4">
-              <SettingsCard className="h-[136px]">
+              <SettingsCard className={merchant ? 'h-[180px]' : 'h-[136px]'}>
                 <SettingsRow icon={<Icon src={dollar} />} label="Moneda" onClick={() => navigate('/perfil/moneda')} />
                 <SettingsRow icon={<Icon src={bank} />} label="Cuentas" onClick={() => navigate('/perfil/cuentas')} />
                 {merchant ? (
-                  <SettingsRow
-                    icon={
-                      <svg viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="8" cy="8" r="2" />
-                        <circle cx="16" cy="16" r="2" />
-                        <path d="M19 5L5 19" />
-                      </svg>
-                    }
-                    label="Configuración de comisiones"
-                    onClick={() => navigate('/comercio/comisiones/configurar')}
-                  />
+                  <>
+                    <SettingsRow
+                      icon={
+                        <svg viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="8" cy="8" r="2" />
+                          <circle cx="16" cy="16" r="2" />
+                          <path d="M19 5L5 19" />
+                        </svg>
+                      }
+                      label="Configuración de comisiones"
+                      onClick={() => navigate('/comercio/comisiones/configurar')}
+                    />
+                    <SettingsRow
+                      icon={
+                        <div className="flex size-6 shrink-0 items-center justify-center rounded-full" style={{ background: 'linear-gradient(135deg, #087261, #0eb599)' }}>
+                          <svg viewBox="0 0 24 24" className="size-[14px]" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M12 5a3 3 0 1 0-5.993.142A4 4 0 0 0 4 13a4 4 0 0 0 1.071 2.738 3 3 0 0 0 5.858.592A3 3 0 0 0 17 16a3 3 0 0 0 1-5.831A3 3 0 0 0 12 5z" />
+                            <path d="M9 13h1.5M9 17h1M13.5 13H15M13.5 17H15M12 5v3M12 20v-3" />
+                          </svg>
+                        </div>
+                      }
+                      label="TuduMind · Asistente IA"
+                      onClick={() => navigate('/comercio/tudumind')}
+                    />
+                  </>
                 ) : (
                   <SettingsRow
                     icon={<GroupIcon src={handCoins} inset="12.5% 8.33%" inner="-4.17% -3.75%" />}
