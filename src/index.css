@@ -171,48 +171,54 @@ button {
   animation: shimmer 1.5s infinite linear;
 }
 
-/* ── Tema Light (variables de Figma, modo "Light"; página "Main — Light") ─────────────── */
+/* ── Tema Light ─────────────────────────────────────────────────────────────── */
 :root[data-theme="light"] {
-  --color-bg-up: #edf2fd;
-  --color-bg-down: #edf2fd;
+  --color-bg-up: #f0f5ff;
+  --color-bg-down: #f0f5ff;
   --color-glow: #0eb59914;
   --color-logo: #0b9880;
-  --color-title: #181a20;
-  --color-subtitle: #181a20;
-  --color-body: #4c556e;
-  --color-muted: #656d81;
+  --color-title: #1e2638;       /* navy oscuro, no negro */
+  --color-subtitle: #1e2638;
+  --color-body: #3d4a63;
+  --color-muted: #6b7490;
   --color-error: #bf2227;
-  --color-strong: #2c2f3a;
-  --color-soft: #4c556e;
+  --color-strong: #2a3148;
+  --color-soft: #4d5a74;
   --color-success: #1b5f2d;
   --color-danger: #bf2227;
   --color-warning: #7a5901;
   --color-grey-20: #ffffff99;
   --color-grey-30: #4c556e14;
   --color-info: #1147921a;
-  --color-input-label: #2c2f3a;
-  --color-input-border: #656d81;
-  --color-input-placeholder: #4c556e;
-  --color-input-text: #4c556e;
+  --color-input-label: #2a3148;
+  --color-input-border: #9aa2b6;
+  --color-input-placeholder: #6b7490;
+  --color-input-text: #3d4a63;
   --color-input-error: #bf2227;
-  --color-primary-disabled-text: #09090c66;
-  --color-outline: #656d81;
-  --color-divider: #bfc7db;
+  --color-primary-disabled-text: #2a314866;
+  --color-outline: #9aa2b6;
+  --color-divider: #c8d2e8;
 }
 :root[data-theme="light"] body {
-  background: #d9e0ee;
+  background: #dce5f5;
 }
-/* Textos en blanco puro del modo oscuro → Text/Default/Title */
+/* Textos en blanco del modo oscuro → navy oscuro en light */
 :root[data-theme="light"] .text-white {
-  color: var(--color-title);
+  color: #1e2638;
 }
-/* Primario como texto (Button/Secondary·Tertiary/Text, ButtonMenu/Select/Text) → Primary/400 */
+/* Primario como texto */
 :root[data-theme="light"] .text-primary {
   color: #087261;
 }
-/* Button/Secondary/Default (fondo translúcido) */
+/* Button/Secondary */
 :root[data-theme="light"] .bg-white\/5 {
-  background-color: #ffffff99;
+  background-color: #eaf0fb;
+}
+:root[data-theme="light"] .bg-white\/10 {
+  background-color: #dde5f5;
+}
+:root[data-theme="light"] .active\:bg-white\/10:active {
+  background-color: #dde5f5 !important;
 }
 /* Íconos SVG exportados en claro (Icon/Default oscuro en Light): se invierte la luminosidad conservando el tono.
    Marca data-keep="" para excluir ilustraciones que ya tienen color propio. */
