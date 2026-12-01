@@ -152,6 +152,90 @@ function TierCard({ t }: { t: Tier }) {
   )
 }
 
+// ─── Confeti ─────────────────────────────────────────────────────────────────
+
+const CONFETTI_COLORS = ['#0eb599', '#fec320', '#818cf8', '#ea8689', '#60a5fa', '#f97316', '#ffffff']
+const PIECES = Array.from({ length: 60 }, (_, i) => ({
+  id: i,
+  color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+  left: `${(i * 37 + 11) % 100}%`,
+  delay: `${((i * 0.13) % 1.6).toFixed(2)}s`,
+  dur: `${2.4 + ((i * 0.17) % 1.2).toFixed(2)}s`,
+  size: 6 + (i % 4) * 2,
+  rotate: i % 2 === 0 ? 'confetti-spin-cw' : 'confetti-spin-ccw',
+  shape: i % 3 === 0 ? 'circle' : 'rect',
+}))
+
+function Confetti() {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+      {PIECES.map((p) => (
+        <span
+          key={p.id}
+          className="absolute -top-4"
+          style={{
+            left: p.left,
+            width: p.size,
+            height: p.shape === 'circle' ? p.size : p.size * 0.6,
+            borderRadius: p.shape === 'circle' ? '50%' : 2,
+            background: p.color,
+            animation: `confetti-fall ${p.dur} ${p.delay} ease-in both, ${p.rotate} ${p.dur} ${p.delay} linear both`,
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
+/** Pantalla de felicitación al convertirse en comerciante */
+export function MerchantWelcome() {
+  const navigate = useNavigate()
+  return (
+    <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[#060e1c] px-8 text-center">
+      <Confetti />
+      {/* Orbe de fondo */}
+      <div className="pointer-events-none absolute top-1/2 left-1/2 size-72 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[80px]"
+        style={{ background: '#0eb59922' }} />
+
+      {/* Medalla / emoji */}
+      <div className="relative z-10 mb-6 flex size-24 items-center justify-center rounded-full text-[52px]"
+        style={{ background: '#0eb59915', boxShadow: '0 0 40px #0eb59944' }}>
+        🏅
+      </div>
+
+      {/* Textos */}
+      <div className="relative z-10 flex flex-col gap-3">
+        <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-primary">¡Felicitaciones!</p>
+        <p className="text-[26px] font-bold leading-8 text-title">Ya eres comerciante<br />en Tudupay</p>
+        <p className="mt-1 text-[14px] leading-6 text-soft">
+          Ahora puedes recibir órdenes, configurar tus tarifas y empezar a ganar dinero con cada transacción.
+        </p>
+      </div>
+
+      {/* Beneficios rápidos */}
+      <div className="relative z-10 mt-8 flex w-full flex-col gap-3">
+        {[
+          { emoji: '💸', text: 'Gana comisiones por cada orden' },
+          { emoji: '📊', text: 'Accede al P2P y configura tus tarifas' },
+          { emoji: '🏆', text: 'Sube de nivel y desbloquea beneficios' },
+        ].map((item) => (
+          <div key={item.text} className="flex items-center gap-3 rounded-[12px] bg-[#4c556e22] px-4 py-3 text-left">
+            <span className="text-[20px]">{item.emoji}</span>
+            <span className="text-[13px] leading-5 text-body">{item.text}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* CTA */}
+      <div className="relative z-10 mt-8 w-full">
+        <Button className="w-full" onClick={() => navigate('/comercio', { replace: true })}>
+          Comenzar a ganar
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 /** Figma: Información personal (verificada) | Conviértete en comerciante (402 × 1370) */
 export default function BecomeMerchant() {
   const navigate = useNavigate()
@@ -239,7 +323,7 @@ export default function BecomeMerchant() {
               setLoading(true)
               setTimeout(() => {
                 setSession({ role: 'comerciante' })
-                navigate('/comercio', { replace: true })
+                navigate('/comerciante/bienvenida', { replace: true })
               }, 1400)
             }}
           >

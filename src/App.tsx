@@ -19,7 +19,7 @@ import Accounts from './screens/profile/Accounts'
 import Invite from './screens/profile/Invite'
 import SupportCenter, { FaqAnswer, SupportCase } from './screens/support/Support'
 import Verification from './screens/profile/Verification'
-import BecomeMerchant from './screens/profile/BecomeMerchant'
+import BecomeMerchant, { MerchantWelcome } from './screens/profile/BecomeMerchant'
 import ServicesHub from './screens/services/ServicesHub'
 import Recharge from './screens/services/Recharge'
 import Prize from './screens/services/Prize'
@@ -99,6 +99,7 @@ export default function App() {
             <Route path="/soporte/caso/:id" element={<SupportCase />} />
             <Route path="/perfil/verificacion" element={<Verification />} />
             <Route path="/perfil/comerciante" element={<BecomeMerchant />} />
+            <Route path="/comerciante/bienvenida" element={<MerchantWelcome />} />
             <Route path="/servicios" element={<ServicesHub />} />
             <Route path="/servicios/recargar" element={<Recharge />} />
             <Route path="/servicios/cobrar" element={<Prize />} />
